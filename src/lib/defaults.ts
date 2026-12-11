@@ -12,8 +12,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsapp_number: "14695766154",
   email: "andrewprimegroup@gmail.com",
   social_handle: "@andrewprimegroup",
-  logo_url: "/images/logo.jpg",
-  hero_bg_url: "/images/hero-showroom.svg",
+  logo_url: "/images/andrew-logo.png",
+  hero_bg_url: "/images/hero-showroom.jpg",
 
   hero_headline_line1: "EXCELLENCE &",
   hero_headline_line2: "INTEGRITY.",

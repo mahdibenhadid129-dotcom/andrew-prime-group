@@ -3,11 +3,12 @@
 import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
+import { FALLBACK_SAMPLE_VEHICLES } from "@/lib/defaults";
 import { checkRateLimit, getClientIpFromHeaders, resetRateLimit } from "@/lib/rate-limit";
 import {
-  ALLOWED_IMAGE_MIME_TYPES,
   getExtensionForMime,
   MAX_IMAGE_SIZE_BYTES,
+  resolveImageMimeType,
   sanitizeText,
   siteSettingsInputSchema,
   testimonialInputSchema,
@@ -27,6 +28,7 @@ interface ActionResult<T = void> {
   ok: boolean;
   error?: string;
   data?: T;
+  samplesCleared?: boolean;
 }
 
 const UUID_REGEX =
@@ -150,8 +152,40 @@ export async function adminLogoutAction(): Promise<ActionResult> {
 }
 
 // =============================================================================
-// STORAGE IMAGE UPLOAD (JPG / PNG / WebP only, max 5 MB, magic-byte verified)
+// STORAGE IMAGE UPLOAD (JPG / PNG / WebP only, max 5 MB, upsert: true)
 // =============================================================================
+
+async function validateAndPrepareImage(file: unknown) {
+  if (!(file instanceof File)) {
+    return { ok: false as const, error: "No image file provided." };
+  }
+
+  if (file.size === 0 || file.size > MAX_IMAGE_SIZE_BYTES) {
+    return { ok: false as const, error: "Image must be between 1 byte and 5 MB." };
+  }
+
+  const mimeType = resolveImageMimeType(file.type, file.name);
+  if (!mimeType) {
+    return { ok: false as const, error: "Only JPG, PNG, and WebP images are allowed." };
+  }
+
+  const arrayBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+
+  if (!validateImageMagicBytes(bytes, mimeType)) {
+    return {
+      ok: false as const,
+      error: "Invalid image file content. File must be a genuine JPG, PNG, or WebP image.",
+    };
+  }
+
+  return {
+    ok: true as const,
+    bytes,
+    mimeType,
+    ext: getExtensionForMime(mimeType),
+  };
+}
 
 export async function uploadAdminImageAction(
   formData: FormData
@@ -159,41 +193,19 @@ export async function uploadAdminImageAction(
   const auth = await requireOwner();
   if (!auth.ok) return { ok: false, error: auth.error };
 
-  const file = formData.get("file");
+  const prepared = await validateAndPrepareImage(formData.get("file"));
+  if (!prepared.ok) return { ok: false, error: prepared.error };
+
   const folderRaw = formData.get("folder");
   const folder = folderRaw === "brand" ? "brand" : "vehicles";
-
-  if (!(file instanceof File)) {
-    return { ok: false, error: "No image file provided." };
-  }
-
-  if (file.size === 0 || file.size > MAX_IMAGE_SIZE_BYTES) {
-    return { ok: false, error: "Image must be between 1 byte and 5 MB." };
-  }
-
-  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
-    return { ok: false, error: "Only JPG, PNG, and WebP images are allowed." };
-  }
-
-  const arrayBuffer = await file.arrayBuffer();
-  const bytes = new Uint8Array(arrayBuffer);
-
-  if (!validateImageMagicBytes(bytes, file.type)) {
-    return {
-      ok: false,
-      error: "Invalid image file content. File must be a genuine JPG, PNG, or WebP image.",
-    };
-  }
-
-  const ext = getExtensionForMime(file.type);
-  const objectPath = `${folder}/${Date.now()}-${randomUUID()}.${ext}`;
+  const filePath = `${folder}/${Date.now()}-${randomUUID()}.${prepared.ext}`;
 
   const { error: uploadError } = await auth.supabase.storage
     .from("vehicle-images")
-    .upload(objectPath, bytes, {
-      contentType: file.type,
+    .upload(filePath, prepared.bytes, {
+      contentType: prepared.mimeType,
       cacheControl: "3600",
-      upsert: false,
+      upsert: true,
     });
 
   if (uploadError) {
@@ -205,9 +217,74 @@ export async function uploadAdminImageAction(
 
   const {
     data: { publicUrl },
-  } = auth.supabase.storage.from("vehicle-images").getPublicUrl(objectPath);
+  } = auth.supabase.storage.from("vehicle-images").getPublicUrl(filePath);
 
   return { ok: true, data: { url: publicUrl } };
+}
+
+/**
+ * Uploads a custom dealership Logo or Hero Background Photo directly to
+ * supabase.storage.from('vehicle-images').upload(filePath, file, { upsert: true }),
+ * gets the public URL, and saves it to site_settings (id = 1) immediately so it goes live.
+ */
+export async function uploadBrandMediaAction(
+  formData: FormData
+): Promise<ActionResult<{ url: string; settings: SiteSettings }>> {
+  const auth = await requireOwner();
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  const field = formData.get("field");
+  if (field !== "logo" && field !== "hero") {
+    return { ok: false, error: "Invalid media target." };
+  }
+
+  const prepared = await validateAndPrepareImage(formData.get("file"));
+  if (!prepared.ok) return { ok: false, error: prepared.error };
+
+  const filePath = `brand/${field}-${Date.now()}.${prepared.ext}`;
+
+  const { error: uploadError } = await auth.supabase.storage
+    .from("vehicle-images")
+    .upload(filePath, prepared.bytes, {
+      contentType: prepared.mimeType,
+      cacheControl: "3600",
+      upsert: true,
+    });
+
+  if (uploadError) {
+    return {
+      ok: false,
+      error: `Storage upload failed: ${uploadError.message}`,
+    };
+  }
+
+  const {
+    data: { publicUrl },
+  } = auth.supabase.storage.from("vehicle-images").getPublicUrl(filePath);
+
+  const column = field === "logo" ? "logo_url" : "hero_bg_url";
+
+  const { data: updatedSettings, error: saveError } = await auth.supabase
+    .from("site_settings")
+    .upsert({ id: 1, [column]: publicUrl }, { onConflict: "id" })
+    .select("*")
+    .single();
+
+  if (saveError) {
+    return {
+      ok: false,
+      error: `Uploaded to storage, but saving to site_settings failed: ${saveError.message}`,
+    };
+  }
+
+  revalidateAll();
+  return {
+    ok: true,
+    data: {
+      url: publicUrl,
+      settings: updatedSettings as SiteSettings,
+    },
+  };
 }
 
 // =============================================================================
@@ -260,8 +337,64 @@ export async function saveVehicleAction(
     return { ok: false, error: `Could not add vehicle: ${error.message}` };
   }
 
+  // Automatic rule: as soon as the owner adds their first real vehicle (is_sample = false),
+  // automatically remove all sample showcase vehicles (is_sample = true).
+  const { data: removedSamples } = await auth.supabase
+    .from("vehicles")
+    .delete()
+    .eq("is_sample", true)
+    .select("id");
+
   revalidateAll();
-  return { ok: true, data: created as Vehicle };
+  return {
+    ok: true,
+    data: created as Vehicle,
+    samplesCleared: (removedSamples?.length || 0) > 0,
+  };
+}
+
+export async function restoreSampleVehiclesAction(): Promise<ActionResult<Vehicle[]>> {
+  const auth = await requireOwner();
+  if (!auth.ok) return { ok: false, error: auth.error };
+
+  // Remove any existing sample rows first to avoid duplicates
+  await auth.supabase.from("vehicles").delete().eq("is_sample", true);
+
+  const seedRows = FALLBACK_SAMPLE_VEHICLES.map((v) => ({
+    name: v.name,
+    year: v.year,
+    make: v.make,
+    model: v.model,
+    full_price: v.full_price,
+    down_payment: v.down_payment,
+    monthly_payment: v.monthly_payment,
+    loan_term: v.loan_term,
+    specs_line: v.specs_line,
+    mileage: v.mileage,
+    transmission: v.transmission,
+    engine: v.engine,
+    drivetrain: v.drivetrain,
+    exterior_color: v.exterior_color,
+    interior_color: v.interior_color,
+    vin: v.vin,
+    images: v.images,
+    is_featured: v.is_featured,
+    status: v.status,
+    is_sample: true,
+    sort_order: v.sort_order,
+  }));
+
+  const { data: inserted, error } = await auth.supabase
+    .from("vehicles")
+    .insert(seedRows)
+    .select("*");
+
+  if (error) {
+    return { ok: false, error: `Could not restore showcase vehicles: ${error.message}` };
+  }
+
+  revalidateAll();
+  return { ok: true, data: (inserted as Vehicle[]) || [] };
 }
 
 export async function quickUpdateVehicleAction(
@@ -349,8 +482,19 @@ export async function duplicateVehicleAction(id: string): Promise<ActionResult<V
     return { ok: false, error: `Could not duplicate vehicle: ${insertError.message}` };
   }
 
+  // Automatic rule: duplicating creates a real vehicle (is_sample = false), so clear samples
+  const { data: removedSamples } = await auth.supabase
+    .from("vehicles")
+    .delete()
+    .eq("is_sample", true)
+    .select("id");
+
   revalidateAll();
-  return { ok: true, data: duplicated as Vehicle };
+  return {
+    ok: true,
+    data: duplicated as Vehicle,
+    samplesCleared: (removedSamples?.length || 0) > 0,
+  };
 }
 
 export async function deleteVehicleAction(id: string): Promise<ActionResult> {
@@ -370,7 +514,9 @@ export async function deleteVehicleAction(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function deleteAllSampleVehiclesAction(): Promise<ActionResult<{ deletedCount: number }>> {
+export async function deleteAllSampleVehiclesAction(): Promise<
+  ActionResult<{ deletedCount: number }>
+> {
   const auth = await requireOwner();
   if (!auth.ok) return { ok: false, error: auth.error };
 

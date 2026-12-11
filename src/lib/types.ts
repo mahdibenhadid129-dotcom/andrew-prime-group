@@ -77,13 +77,14 @@ export interface Vehicle {
 export interface Lead {
   id: string;
   full_name: string;
+  name?: string | null;
   phone: string;
   email: string;
-  delivery_city: string;
   message: string;
-  vehicle_id: string | null;
-  vehicle_name: string | null;
-  source: LeadSource;
+  vehicle_id?: string | null;
+  vehicle_title?: string | null;
+  vehicle_name?: string | null;
+  source?: LeadSource;
   status: LeadStatus;
   created_at: string;
   updated_at?: string;

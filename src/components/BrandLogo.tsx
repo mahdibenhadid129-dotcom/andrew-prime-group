@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface BrandLogoProps {
   logoUrl?: string | null;
@@ -8,35 +8,50 @@ interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
 }
 
+const DEFAULT_LOGO = "/images/andrew-logo.png";
+
 export function BrandLogo({ logoUrl, dealershipName, size = "md" }: BrandLogoProps) {
-  const [imgFailed, setImgFailed] = useState(false);
+  const initialSrc = logoUrl?.trim() ? logoUrl.trim() : DEFAULT_LOGO;
+  const [currentSrc, setCurrentSrc] = useState(initialSrc);
+  const [fallbackExhausted, setFallbackExhausted] = useState(false);
+
+  useEffect(() => {
+    setCurrentSrc(logoUrl?.trim() ? logoUrl.trim() : DEFAULT_LOGO);
+    setFallbackExhausted(false);
+  }, [logoUrl]);
 
   const dims =
     size === "sm"
-      ? "h-9 w-9"
+      ? "h-10 w-10"
       : size === "lg"
       ? "h-14 w-14"
       : "h-11 w-11";
 
-  const showImg = Boolean(logoUrl) && !imgFailed;
+  const handleError = () => {
+    if (currentSrc !== DEFAULT_LOGO) {
+      setCurrentSrc(DEFAULT_LOGO);
+    } else {
+      setFallbackExhausted(true);
+    }
+  };
 
-  if (showImg && logoUrl) {
+  if (!fallbackExhausted) {
     return (
       <div
-        className={`${dims} relative shrink-0 overflow-hidden rounded-full border border-white/20 bg-[#090D16] shadow-lg ring-1 ring-[#DC2626]/40`}
+        className={`${dims} relative shrink-0 overflow-hidden rounded-full bg-[#090D16] shadow-lg`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={logoUrl}
+          src={currentSrc}
           alt={`${dealershipName} Logo`}
-          className="h-full w-full object-cover"
-          onError={() => setImgFailed(true)}
+          className="h-full w-full object-contain"
+          onError={handleError}
         />
       </div>
     );
   }
 
-  // Sleek circular luxury emblem fallback if the logo file is missing
+  // Sleek circular luxury emblem fallback if even the bundled logo is missing
   return (
     <div
       className={`${dims} relative flex shrink-0 items-center justify-center rounded-full border-2 border-[#DC2626]/80 bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#090D16] shadow-lg ring-1 ring-white/15`}

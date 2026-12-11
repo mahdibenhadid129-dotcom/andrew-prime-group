@@ -115,11 +115,6 @@ export const leadSubmissionSchema = z.object({
     .string()
     .transform((v) => sanitizeText(v, 160).toLowerCase())
     .refine((v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Please enter a valid email address."),
-  delivery_city: z
-    .string()
-    .optional()
-    .default("")
-    .transform((v) => sanitizeText(v, 120)),
   message: z
     .string()
     .optional()
@@ -131,14 +126,12 @@ export const leadSubmissionSchema = z.object({
     .nullable()
     .optional()
     .catch(null),
-  vehicle_name: z
+  vehicle_title: z
     .string()
     .nullable()
     .optional()
     .transform((v) => (v ? sanitizeText(v, 160) : null)),
   source: z.enum(["financing", "vehicle_inquiry", "contact"]).default("financing"),
-  // Silent honeypot field (never reject on timing so mobile autofill works smoothly)
-  website_url: z.string().optional().default(""),
 });
 
 export const vehicleInputSchema = z.object({
@@ -243,10 +236,10 @@ export const siteSettingsInputSchema = z.object({
   social_handle: z.string().transform((v) => sanitizeText(v, 80)),
   logo_url: z
     .string()
-    .transform((v) => sanitizeImageUrl(v) || "/images/logo.jpg"),
+    .transform((v) => sanitizeImageUrl(v) || "/images/andrew-logo.png"),
   hero_bg_url: z
     .string()
-    .transform((v) => sanitizeImageUrl(v) || "/images/hero-showroom.svg"),
+    .transform((v) => sanitizeImageUrl(v) || "/images/hero-showroom.jpg"),
 
   hero_headline_line1: z.string().transform((v) => sanitizeText(v, 80)),
   hero_headline_line2: z.string().transform((v) => sanitizeText(v, 80)),
@@ -306,8 +299,26 @@ export const testimonialInputSchema = z.object({
 // =============================================================================
 // IMAGE UPLOAD VALIDATION (JPG / PNG / WebP only, max 5 MB, magic byte check)
 // =============================================================================
-export const ALLOWED_IMAGE_MIME_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+export const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+]);
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export function resolveImageMimeType(fileType: string, fileName: string): string | null {
+  const lowered = (fileType || "").toLowerCase().trim();
+  if (lowered === "image/jpg" || lowered === "image/jpeg") return "image/jpeg";
+  if (lowered === "image/png") return "image/png";
+  if (lowered === "image/webp") return "image/webp";
+
+  const ext = (fileName || "").toLowerCase().split(".").pop() || "";
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg";
+  if (ext === "png") return "image/png";
+  if (ext === "webp") return "image/webp";
+  return null;
+}
 
 export function validateImageMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
   if (bytes.length < 12) return false;

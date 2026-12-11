@@ -61,8 +61,8 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   whatsapp_number text NOT NULL DEFAULT '14695766154',
   email text NOT NULL DEFAULT 'andrewprimegroup@gmail.com',
   social_handle text NOT NULL DEFAULT '@andrewprimegroup',
-  logo_url text NOT NULL DEFAULT '/images/logo.jpg',
-  hero_bg_url text NOT NULL DEFAULT '/images/hero-showroom.svg',
+  logo_url text NOT NULL DEFAULT '/images/andrew-logo.png',
+  hero_bg_url text NOT NULL DEFAULT '/images/hero-showroom.jpg',
 
   -- Editable hero copy
   hero_headline_line1 text NOT NULL DEFAULT 'EXCELLENCE &',
@@ -146,11 +146,12 @@ CREATE TRIGGER trg_vehicles_updated_at
 CREATE TABLE IF NOT EXISTS public.leads (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   full_name text NOT NULL CHECK (length(trim(full_name)) >= 2 AND length(full_name) <= 120),
+  name text NOT NULL DEFAULT '',
   phone text NOT NULL CHECK (length(trim(phone)) >= 7 AND length(phone) <= 40),
   email text NOT NULL CHECK (length(trim(email)) >= 5 AND length(email) <= 160),
-  delivery_city text NOT NULL DEFAULT '' CHECK (length(delivery_city) <= 120),
   message text NOT NULL DEFAULT '' CHECK (length(message) <= 2000),
   vehicle_id uuid NULL REFERENCES public.vehicles(id) ON DELETE SET NULL,
+  vehicle_title text NULL CHECK (vehicle_title IS NULL OR length(vehicle_title) <= 160),
   vehicle_name text NULL CHECK (vehicle_name IS NULL OR length(vehicle_name) <= 160),
   source text NOT NULL DEFAULT 'financing' CHECK (source IN ('financing', 'vehicle_inquiry', 'contact')),
   status text NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'sold')),

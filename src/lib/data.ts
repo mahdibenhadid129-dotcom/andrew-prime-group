@@ -4,16 +4,30 @@ import type { SiteSettings, StorefrontData, Testimonial, Vehicle } from "./types
 
 function mergeSettings(raw: Partial<SiteSettings> | null | undefined): SiteSettings {
   if (!raw) return DEFAULT_SITE_SETTINGS;
+
+  const logoUrl =
+    raw.logo_url?.trim() && raw.logo_url !== "/images/logo.jpg"
+      ? raw.logo_url.trim()
+      : DEFAULT_SITE_SETTINGS.logo_url;
+
+  const heroBgUrl =
+    raw.hero_bg_url?.trim() && raw.hero_bg_url !== "/images/hero-showroom.svg"
+      ? raw.hero_bg_url.trim()
+      : DEFAULT_SITE_SETTINGS.hero_bg_url;
+
   return {
     ...DEFAULT_SITE_SETTINGS,
     ...raw,
+    logo_url: logoUrl,
+    hero_bg_url: heroBgUrl,
     id: 1,
   };
 }
 
 /**
  * Loads public storefront data from Supabase using the anon key (RLS-protected).
- * Falls back gracefully to default settings + sample inventory if Supabase is not yet configured.
+ * - Automatically hides sample showcase vehicles as soon as any real vehicle (is_sample = false) exists.
+ * - Restores the 8 default showcase vehicles when inventory is empty or DB is not yet connected.
  */
 export async function getPublicStorefrontData(): Promise<StorefrontData> {
   const supabase = createSupabaseAnonClient();
@@ -47,7 +61,19 @@ export async function getPublicStorefrontData(): Promise<StorefrontData> {
 
     let vehicles: Vehicle[] = [];
     if (!vehiclesRes.error && Array.isArray(vehiclesRes.data)) {
-      vehicles = (vehiclesRes.data as Vehicle[]).filter((v) =>
+      const dbVehicles = vehiclesRes.data as Vehicle[];
+      const realVehicles = dbVehicles.filter((v) => !v.is_sample);
+
+      // Automatic rule: if at least one real vehicle exists, show ONLY real vehicles.
+      // Otherwise show sample vehicles (falling back to the 8 showcase defaults if DB is empty).
+      const activePool =
+        realVehicles.length > 0
+          ? realVehicles
+          : dbVehicles.length > 0
+          ? dbVehicles
+          : FALLBACK_SAMPLE_VEHICLES;
+
+      vehicles = activePool.filter((v) =>
         settings.hide_sold_vehicles ? v.status !== "sold" : true
       );
     } else {

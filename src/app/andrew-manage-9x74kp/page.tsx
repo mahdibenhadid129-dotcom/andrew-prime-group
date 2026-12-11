@@ -64,9 +64,18 @@ export default async function PrivateOwnerConsolePage({ searchParams }: AdminPag
     supabase.from("testimonials").select("*").order("created_at", { ascending: false }),
   ]);
 
+  const rawSettings = (settingsRes.data as Partial<SiteSettings> | null) || {};
   const settings: SiteSettings = {
     ...DEFAULT_SITE_SETTINGS,
-    ...((settingsRes.data as Partial<SiteSettings> | null) || {}),
+    ...rawSettings,
+    logo_url:
+      rawSettings.logo_url && rawSettings.logo_url !== "/images/logo.jpg"
+        ? rawSettings.logo_url
+        : DEFAULT_SITE_SETTINGS.logo_url,
+    hero_bg_url:
+      rawSettings.hero_bg_url && rawSettings.hero_bg_url !== "/images/hero-showroom.svg"
+        ? rawSettings.hero_bg_url
+        : DEFAULT_SITE_SETTINGS.hero_bg_url,
     id: 1,
   };
 

@@ -353,7 +353,7 @@ export function VehicleDetailModal({
                     settings={settings}
                     source="vehicle_inquiry"
                     vehicleId={isUuid ? vehicle.id : null}
-                    vehicleName={`${vehicle.year} ${vehicle.name}`}
+                    vehicleTitle={`${vehicle.year} ${vehicle.name}`}
                     submitLabel="Request This Vehicle"
                     compact
                   />

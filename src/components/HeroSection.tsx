@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Check, Star } from "lucide-react";
 import type { SiteSettings } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/sanitize";
@@ -11,8 +11,33 @@ interface HeroSectionProps {
   previewMode?: boolean;
 }
 
+const DEFAULT_HERO_BG = "/images/hero-showroom.jpg";
+
 export function HeroSection({ settings, previewMode = false }: HeroSectionProps) {
+  const resolvedInitial =
+    settings.hero_bg_url?.trim() && settings.hero_bg_url !== "/images/hero-showroom.svg"
+      ? settings.hero_bg_url.trim()
+      : DEFAULT_HERO_BG;
+
+  const [bgSrc, setBgSrc] = useState(resolvedInitial);
   const [bgFailed, setBgFailed] = useState(false);
+
+  useEffect(() => {
+    const next =
+      settings.hero_bg_url?.trim() && settings.hero_bg_url !== "/images/hero-showroom.svg"
+        ? settings.hero_bg_url.trim()
+        : DEFAULT_HERO_BG;
+    setBgSrc(next);
+    setBgFailed(false);
+  }, [settings.hero_bg_url]);
+
+  const handleBgError = () => {
+    if (bgSrc !== DEFAULT_HERO_BG) {
+      setBgSrc(DEFAULT_HERO_BG);
+    } else {
+      setBgFailed(true);
+    }
+  };
 
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsapp_number,
@@ -61,23 +86,23 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
         previewMode ? "rounded-2xl border border-white/10" : ""
       }`}
     >
-      {/* Background Showroom Image */}
+      {/* Background Glass-Showroom Image */}
       <div className="absolute inset-0 z-0">
-        {!bgFailed && settings.hero_bg_url ? (
+        {!bgFailed ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={settings.hero_bg_url}
+            src={bgSrc}
             alt="Andrew Prime Group Luxury Showroom"
-            className="h-full w-full object-cover object-center"
-            onError={() => setBgFailed(true)}
+            className="h-full w-full object-cover object-right"
+            onError={handleBgError}
           />
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-[#090D16] via-[#111C33] to-[#1E293B]" />
         )}
 
-        {/* Deep Luxury Gradient Overlays matching the mockup */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#090D16] via-[#090D16]/85 to-[#090D16]/25" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-transparent to-[#090D16]/40" />
+        {/* Dark Left Gradient Overlay for razor-sharp headline readability while showroom shines on right */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#090D16] via-[#090D16]/75 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-transparent to-[#090D16]/35" />
       </div>
 
       {/* Hero Content */}

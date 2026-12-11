@@ -13,13 +13,13 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HeroSection } from "@/components/HeroSection";
-import { ALLOWED_IMAGE_MIME_TYPES, MAX_IMAGE_SIZE_BYTES } from "@/lib/sanitize";
+import { MAX_IMAGE_SIZE_BYTES, resolveImageMimeType } from "@/lib/sanitize";
 import type { SiteSettings, Testimonial } from "@/lib/types";
 import {
   deleteTestimonialAction,
   saveSiteSettingsAction,
   saveTestimonialAction,
-  uploadAdminImageAction,
+  uploadBrandMediaAction,
 } from "../actions";
 
 interface SiteSettingsPanelProps {
@@ -62,7 +62,7 @@ export function SiteSettingsPanel({
     if (!file) return;
     setSettingsMsg(null);
 
-    if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+    if (!resolveImageMimeType(file.type, file.name)) {
       setSettingsMsg({ type: "err", text: "Only JPG, PNG, and WebP images are allowed." });
       e.target.value = "";
       return;
@@ -73,29 +73,50 @@ export function SiteSettingsPanel({
       return;
     }
 
+    // Immediate local object-URL preview while uploading
+    const localPreviewUrl = URL.createObjectURL(file);
+    const previousUrl = field === "logo" ? draft.logo_url : draft.hero_bg_url;
+    setDraft((prev) =>
+      field === "logo"
+        ? { ...prev, logo_url: localPreviewUrl }
+        : { ...prev, hero_bg_url: localPreviewUrl }
+    );
+
     setUploadingField(field);
     try {
       const fd = new FormData();
       fd.append("file", file);
-      fd.append("folder", "brand");
+      fd.append("field", field);
 
-      const res = await uploadAdminImageAction(fd);
+      const res = await uploadBrandMediaAction(fd);
       if (!res.ok || !res.data?.url) {
+        // Revert preview if upload failed
+        setDraft((prev) =>
+          field === "logo"
+            ? { ...prev, logo_url: previousUrl }
+            : { ...prev, hero_bg_url: previousUrl }
+        );
         setSettingsMsg({ type: "err", text: res.error || "Upload failed." });
         return;
       }
 
       const uploadedUrl = res.data.url;
-      setDraft((prev) =>
-        field === "logo"
-          ? { ...prev, logo_url: uploadedUrl }
-          : { ...prev, hero_bg_url: uploadedUrl }
-      );
+      setDraft((prev) => ({
+        ...prev,
+        ...(field === "logo" ? { logo_url: uploadedUrl } : { hero_bg_url: uploadedUrl }),
+      }));
+      if (res.data.settings) {
+        onSettingsSaved(res.data.settings);
+      }
       setSettingsMsg({
         type: "ok",
-        text: "Image uploaded! Preview updated below — click Save Site Settings to publish.",
+        text:
+          field === "logo"
+            ? "Custom logo uploaded and published live to your storefront!"
+            : "Custom hero cover uploaded and published live to your storefront!",
       });
     } finally {
+      URL.revokeObjectURL(localPreviewUrl);
       setUploadingField(null);
       e.target.value = "";
     }

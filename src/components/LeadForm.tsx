@@ -10,7 +10,7 @@ interface LeadFormProps {
   settings: SiteSettings;
   source: LeadSource;
   vehicleId?: string | null;
-  vehicleName?: string | null;
+  vehicleTitle?: string | null;
   submitLabel?: string;
   compact?: boolean;
 }
@@ -19,24 +19,18 @@ export function LeadForm({
   settings,
   source,
   vehicleId = null,
-  vehicleName = null,
+  vehicleTitle = null,
   submitLabel = "Submit Pre-Approval Request",
   compact = false,
 }: LeadFormProps) {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [deliveryCity, setDeliveryCity] = useState("");
   const [message, setMessage] = useState("");
-  // Silent honeypot field (never reject based on submission speed)
-  const [websiteUrl, setWebsiteUrl] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submittedInfo, setSubmittedInfo] = useState<{
-    name: string;
-    city: string;
-  } | null>(null);
+  const [submittedName, setSubmittedName] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,12 +45,10 @@ export function LeadForm({
           full_name: fullName,
           phone,
           email,
-          delivery_city: deliveryCity,
           message,
           vehicle_id: vehicleId,
-          vehicle_name: vehicleName,
+          vehicle_title: vehicleTitle,
           source,
-          website_url: websiteUrl,
         }),
       });
 
@@ -70,13 +62,11 @@ export function LeadForm({
         return;
       }
 
-      setSubmittedInfo({ name: fullName.trim(), city: deliveryCity.trim() });
+      setSubmittedName(fullName.trim());
       setFullName("");
       setPhone("");
       setEmail("");
-      setDeliveryCity("");
       setMessage("");
-      setWebsiteUrl("");
     } catch {
       setError("Network error. Please message us on WhatsApp or call us directly.");
     } finally {
@@ -84,20 +74,20 @@ export function LeadForm({
     }
   };
 
-  if (submittedInfo) {
-    const followUpMessage = vehicleName
-      ? `Hello ${settings.dealership_name}, my name is ${submittedInfo.name}. I just submitted an inquiry for the ${vehicleName}${submittedInfo.city ? ` (Delivery / Pickup: ${submittedInfo.city})` : ""}. Please let me know the next steps!`
-      : `Hello ${settings.dealership_name}, my name is ${submittedInfo.name}. I just submitted a pre-approval request${submittedInfo.city ? ` from ${submittedInfo.city}` : ""}. I'd like to get started today!`;
+  if (submittedName) {
+    const followUpMessage = vehicleTitle
+      ? `Hello ${settings.dealership_name}, my name is ${submittedName}. I just submitted an inquiry for the ${vehicleTitle}. Please let me know the next steps!`
+      : `Hello ${settings.dealership_name}, my name is ${submittedName}. I just submitted a pre-approval request and would like to get started today!`;
 
     const waHref = buildWhatsAppUrl(settings.whatsapp_number, followUpMessage);
 
     return (
-      <div className="rounded-xl border border-[#10B981]/35 bg-[#10B981]/10 p-5 text-center sm:p-6">
+      <div className="rounded-xl border border-[#10B981]/40 bg-[#10B981]/12 p-5 text-center sm:p-6">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[#10B981]" />
         <h4 className="mt-3 text-lg font-bold text-white">Request Received!</h4>
-        <p className="mt-1.5 text-sm text-slate-300">
-          Thank you, <span className="font-semibold text-white">{submittedInfo.name}</span>. Our
-          team will reach out promptly. Want faster approval right now?
+        <p className="mt-1.5 text-sm text-emerald-100/90">
+          Thank you, <span className="font-semibold text-white">{submittedName}</span>. Our team
+          will reach out promptly. Want faster approval right now?
         </p>
 
         <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -113,8 +103,8 @@ export function LeadForm({
 
           <button
             type="button"
-            onClick={() => setSubmittedInfo(null)}
-            className="text-xs font-semibold text-slate-400 underline-offset-4 hover:text-white hover:underline"
+            onClick={() => setSubmittedName(null)}
+            className="text-xs font-semibold text-emerald-200/80 underline-offset-4 hover:text-white hover:underline"
           >
             Submit another request
           </button>
@@ -124,30 +114,7 @@ export function LeadForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {/* Silent Honeypot Field */}
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: "-9999px",
-          width: "1px",
-          height: "1px",
-          overflow: "hidden",
-        }}
-      >
-        <label htmlFor={`website-url-${source}`}>Website</label>
-        <input
-          id={`website-url-${source}`}
-          name="website_url"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          value={websiteUrl}
-          onChange={(e) => setWebsiteUrl(e.target.value)}
-        />
-      </div>
-
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className={`grid grid-cols-1 gap-3.5 ${compact ? "" : "sm:grid-cols-2"}`}>
         <div>
           <label
@@ -189,7 +156,7 @@ export function LeadForm({
           />
         </div>
 
-        <div>
+        <div className={compact ? "" : "sm:col-span-2"}>
           <label
             htmlFor={`lead-email-${source}`}
             className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
@@ -205,25 +172,6 @@ export function LeadForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor={`lead-city-${source}`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
-          >
-            Delivery City / Pickup Location
-          </label>
-          <input
-            id={`lead-city-${source}`}
-            type="text"
-            autoComplete="address-level2"
-            maxLength={120}
-            value={deliveryCity}
-            onChange={(e) => setDeliveryCity(e.target.value)}
-            placeholder="Dallas, TX"
             className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
           />
         </div>
@@ -243,9 +191,9 @@ export function LeadForm({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={
-            vehicleName
-              ? `I'm interested in the ${vehicleName}. Please contact me with pickup/delivery details.`
-              : "Tell us which vehicle you're interested in, preferred pickup/delivery date, or any questions..."
+            vehicleTitle
+              ? `I'm interested in the ${vehicleTitle}. Please contact me with availability and next steps.`
+              : "Tell us which vehicle you're interested in or any questions you have..."
           }
           className="w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
         />

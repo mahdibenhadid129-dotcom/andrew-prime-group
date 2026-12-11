@@ -35,6 +35,7 @@ import {
   deleteVehicleAction,
   duplicateVehicleAction,
   quickUpdateVehicleAction,
+  restoreSampleVehiclesAction,
   updateLeadStatusAction,
 } from "../actions";
 import { SiteSettingsPanel } from "./SiteSettingsPanel";
@@ -168,8 +169,28 @@ export function AdminDashboard({
     startTransition(async () => {
       const res = await duplicateVehicleAction(v.id);
       if (res.ok && res.data) {
-        setVehicles((prev) => [res.data!, ...prev]);
-        setStatusMessage(`Duplicated "${v.name}".`);
+        setVehicles((prev) => {
+          const base = res.samplesCleared ? prev.filter((item) => !item.is_sample) : prev;
+          return [res.data!, ...base];
+        });
+        setStatusMessage(
+          res.samplesCleared
+            ? `Duplicated "${v.name}" and automatically cleared sample showcase vehicles.`
+            : `Duplicated "${v.name}".`
+        );
+      }
+    });
+  };
+
+  const handleRestoreSamples = () => {
+    setStatusMessage(null);
+    startTransition(async () => {
+      const res = await restoreSampleVehiclesAction();
+      if (res.ok && res.data) {
+        setVehicles(res.data);
+        setStatusMessage("Restored all 8 default showcase vehicles.");
+      } else {
+        setStatusMessage(res.error || "Could not restore sample vehicles.");
       }
     });
   };
@@ -390,17 +411,28 @@ export function AdminDashboard({
                 <p className="text-sm font-semibold text-slate-300">
                   No vehicles in inventory yet.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingVehicle(null);
-                    setEditorOpen(true);
-                  }}
-                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#DC2626] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#EF4444]"
-                >
-                  <Plus className="h-4 w-4" />
-                  <span>Add Your First Vehicle</span>
-                </button>
+                <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingVehicle(null);
+                      setEditorOpen(true);
+                    }}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#DC2626] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#EF4444]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Your First Vehicle</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={handleRestoreSamples}
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#090D16] px-5 py-2.5 text-sm font-bold text-slate-200 hover:border-white/30 hover:text-white disabled:opacity-50"
+                  >
+                    <Car className="h-4 w-4" />
+                    <span>Restore 8 Showcase Vehicles</span>
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4">
@@ -577,9 +609,11 @@ export function AdminDashboard({
             ) : (
               <div className="space-y-3">
                 {filteredLeads.map((lead) => {
+                  const displayName = lead.full_name || lead.name || "Customer";
+                  const displayVehicle = lead.vehicle_title || lead.vehicle_name || null;
                   const waHref = buildWhatsAppUrl(
                     lead.phone,
-                    `Hello ${lead.full_name}, this is ${settings.dealership_name} following up on your ${lead.vehicle_name ? `inquiry for the ${lead.vehicle_name}` : "pre-approval request"}.`
+                    `Hello ${displayName}, this is ${settings.dealership_name} following up on your ${displayVehicle ? `inquiry for the ${displayVehicle}` : "pre-approval request"}.`
                   );
                   const telHref = buildTelHref(lead.phone);
 
@@ -592,7 +626,7 @@ export function AdminDashboard({
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-extrabold text-white">
-                              {lead.full_name}
+                              {displayName}
                             </h3>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase ${
@@ -605,20 +639,21 @@ export function AdminDashboard({
                             >
                               {lead.status}
                             </span>
-                            <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
-                              {lead.source.replace("_", " ")}
-                            </span>
+                            {lead.source && (
+                              <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-300">
+                                {lead.source.replace("_", " ")}
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-300">
                             <span>Phone: {lead.phone}</span>
                             <span>Email: {lead.email}</span>
-                            {lead.delivery_city && <span>City: {lead.delivery_city}</span>}
                           </div>
 
-                          {lead.vehicle_name && (
+                          {displayVehicle && (
                             <div className="text-xs font-bold text-[#EF4444]">
-                              Vehicle: {lead.vehicle_name}
+                              Vehicle: {displayVehicle}
                             </div>
                           )}
 
@@ -711,16 +746,21 @@ export function AdminDashboard({
             setEditorOpen(false);
             setEditingVehicle(null);
           }}
-          onSaved={(saved) => {
+          onSaved={(saved, samplesCleared) => {
             setVehicles((prev) => {
-              const exists = prev.some((v) => v.id === saved.id);
+              const filtered = samplesCleared ? prev.filter((v) => !v.is_sample) : prev;
+              const exists = filtered.some((v) => v.id === saved.id);
               return exists
-                ? prev.map((v) => (v.id === saved.id ? saved : v))
-                : [saved, ...prev];
+                ? filtered.map((v) => (v.id === saved.id ? saved : v))
+                : [saved, ...filtered];
             });
             setEditorOpen(false);
             setEditingVehicle(null);
-            setStatusMessage(`Saved "${saved.year} ${saved.name}".`);
+            setStatusMessage(
+              samplesCleared
+                ? `Published "${saved.year} ${saved.name}" and automatically removed all sample showcase vehicles.`
+                : `Saved "${saved.year} ${saved.name}".`
+            );
           }}
         />
       )}

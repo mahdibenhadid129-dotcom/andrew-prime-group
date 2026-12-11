@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { VehicleCard } from "@/components/VehicleCard";
-import { ALLOWED_IMAGE_MIME_TYPES, MAX_IMAGE_SIZE_BYTES } from "@/lib/sanitize";
+import { MAX_IMAGE_SIZE_BYTES, resolveImageMimeType } from "@/lib/sanitize";
 import type { SiteSettings, Vehicle, VehicleStatus } from "@/lib/types";
 import { saveVehicleAction, uploadAdminImageAction } from "../actions";
 
@@ -19,7 +19,7 @@ interface VehicleEditorModalProps {
   vehicle: Vehicle | null; // null = creating new vehicle
   settings: SiteSettings;
   onClose: () => void;
-  onSaved: (saved: Vehicle) => void;
+  onSaved: (saved: Vehicle, samplesCleared?: boolean) => void;
 }
 
 export function VehicleEditorModal({
@@ -71,7 +71,7 @@ export function VehicleEditorModal({
     try {
       const uploadedUrls: string[] = [];
       for (const file of Array.from(files)) {
-        if (!ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
+        if (!resolveImageMimeType(file.type, file.name)) {
           setError(`"${file.name}" rejected: only JPG, PNG, and WebP images are allowed.`);
           continue;
         }
@@ -149,7 +149,7 @@ export function VehicleEditorModal({
         return;
       }
 
-      onSaved(res.data);
+      onSaved(res.data, res.samplesCleared);
     });
   };
 
