@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="58%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#EF4444" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="860" height="540" fill="url(#sky)"/>
+  <rect width="860" height="540" fill="url(#glow)"/>
+  <rect y="350" width="860" height="190" fill="#0B1120"/>
+  <line x1="0" y1="350" x2="860" y2="350" stroke="#334155" stroke-width="1.5" stroke-opacity="0.6"/>
+  <ellipse cx="430" cy="378" rx="330" ry="22" fill="#020617" opacity="0.88"/>
+  <path d="M120 315 C130 250 185 232 265 224 L330 148 C355 130 410 124 555 126 C645 128 690 140 715 190 L735 245 C750 262 752 292 745 318 L735 335 L112 335 Z" fill="#1E293B" stroke="#EF4444" stroke-opacity="0.55" stroke-width="2.5"/>
+       <path d="M292 220 L346 156 C375 142 420 140 540 142 C618 144 662 152 686 218 Z" fill="#090D16" fill-opacity="0.82"/>
+       <circle cx="242" cy="332" r="46" fill="#090D16" stroke="#334155" stroke-width="7"/>
+       <circle cx="242" cy="332" r="28" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+       <circle cx="242" cy="332" r="8" fill="#DC2626"/>
+       <circle cx="618" cy="332" r="46" fill="#090D16" stroke="#334155" stroke-width="7"/>
+       <circle cx="618" cy="332" r="28" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+       <circle cx="618" cy="332" r="8" fill="#DC2626"/>
+       <path d="M128 272 L188 264 L180 280 L134 282 Z" fill="#F8FAFC"/>
+       <path d="M694 248 L742 254 L738 268 L690 262 Z" fill="#EF4444"/>
+  <text x="430" y="454" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="4">DODGE DURANGO</text>
+  <text x="430" y="484" text-anchor="middle" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="3">GT SPORT SUV • SHOWROOM PHOTO PENDING</text>
+</svg>

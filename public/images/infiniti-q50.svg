@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="58%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="50%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#090D16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="860" height="540" fill="url(#sky)"/>
+  <rect width="860" height="540" fill="url(#glow)"/>
+  <rect y="350" width="860" height="190" fill="#0B1120"/>
+  <line x1="0" y1="350" x2="860" y2="350" stroke="#334155" stroke-width="1.5" stroke-opacity="0.6"/>
+  <ellipse cx="430" cy="378" rx="330" ry="22" fill="#020617" opacity="0.88"/>
+  <path d="M105 320 C118 264 190 242 278 232 L374 166 C432 140 538 142 608 170 L692 228 C736 240 760 264 764 300 L756 332 L100 332 Z" fill="#1D4ED8" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="2.5"/>
+       <path d="M306 228 L384 176 C438 156 528 156 588 178 L652 228 Z" fill="#090D16" fill-opacity="0.82"/>
+       <circle cx="238" cy="330" r="44" fill="#090D16" stroke="#334155" stroke-width="7"/>
+       <circle cx="238" cy="330" r="27" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+       <circle cx="238" cy="330" r="8" fill="#DC2626"/>
+       <circle cx="622" cy="330" r="44" fill="#090D16" stroke="#334155" stroke-width="7"/>
+       <circle cx="622" cy="330" r="27" fill="#1E293B" stroke="#CBD5E1" stroke-width="2"/>
+       <circle cx="622" cy="330" r="8" fill="#DC2626"/>
+       <path d="M122 280 L192 268 L182 286 L128 290 Z" fill="#F8FAFC"/>
+       <path d="M708 262 L756 270 L752 280 L704 274 Z" fill="#EF4444"/>
+  <text x="430" y="454" text-anchor="middle" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700" letter-spacing="4">INFINITI Q50</text>
+  <text x="430" y="484" text-anchor="middle" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600" letter-spacing="3">LUXURY SEDAN • SHOWROOM PHOTO PENDING</text>
+</svg>
