@@ -41,9 +41,10 @@ export function sanitizePhone(value: unknown, maxLength = 35): string {
 }
 
 /**
- * Extracts digits only (for wa.me or tel links).
+ * Extracts digits only (for wa.me or tel links). Null/undefined safe.
  */
-export function extractDigits(value: string): string {
+export function extractDigits(value: unknown): string {
+  if (typeof value !== "string") return "";
   return value.replace(/\D/g, "");
 }
 
@@ -77,7 +78,7 @@ export function formatCurrency(amount: number | null | undefined): string {
   }).format(amount);
 }
 
-export function buildWhatsAppUrl(whatsappNumber: string, message?: string): string {
+export function buildWhatsAppUrl(whatsappNumber: string | null | undefined, message?: string): string {
   const digits = extractDigits(whatsappNumber) || "14695766154";
   if (!message) {
     return `https://wa.me/${digits}`;
@@ -85,17 +86,20 @@ export function buildWhatsAppUrl(whatsappNumber: string, message?: string): stri
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
-export function buildTelHref(phoneTel: string): string {
-  const cleaned = phoneTel.replace(/[^0-9+]/g, "");
+export function buildTelHref(phoneTel: string | null | undefined): string {
+  const cleaned = typeof phoneTel === "string" ? phoneTel.replace(/[^0-9+]/g, "") : "";
   return `tel:${cleaned || "+14695766154"}`;
 }
 
 export function buildVehicleWhatsAppMessage(vehicle: Vehicle, settings: SiteSettings): string {
   const monthlyPart =
-    vehicle.monthly_payment && vehicle.monthly_payment > 0
+    typeof vehicle.monthly_payment === "number" && vehicle.monthly_payment > 0
       ? ` (${formatCurrency(vehicle.monthly_payment)}/mo)`
       : "";
-  return `Hello ${settings.dealership_name}, I'm interested in the ${vehicle.year} ${vehicle.name} listed at ${formatCurrency(vehicle.full_price)} with ${formatCurrency(vehicle.down_payment)} down${monthlyPart}. Is it available for pickup or delivery?`;
+  const dealerName = settings?.dealership_name || "ANDREW PRIME GROUP";
+  const carYear = vehicle?.year ? `${vehicle.year} ` : "";
+  const carName = vehicle?.name || "vehicle";
+  return `Hello ${dealerName}, I'm interested in the ${carYear}${carName} listed at ${formatCurrency(vehicle?.full_price)} with ${formatCurrency(vehicle?.down_payment)} down${monthlyPart}. Is it available for pickup or delivery?`;
 }
 
 // =============================================================================

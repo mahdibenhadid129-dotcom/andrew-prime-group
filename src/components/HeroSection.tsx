@@ -45,34 +45,34 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
   );
 
   const badgeParts: string[] = [];
-  if (settings.claim_verified_business_visible && settings.claim_verified_business_text.trim()) {
+  if (settings?.claim_verified_business_visible && settings?.claim_verified_business_text?.trim()) {
     badgeParts.push(settings.claim_verified_business_text.trim().toUpperCase());
   }
   if (
-    settings.claim_excellence_guaranteed_visible &&
-    settings.claim_excellence_guaranteed_text.trim()
+    settings?.claim_excellence_guaranteed_visible &&
+    settings?.claim_excellence_guaranteed_text?.trim()
   ) {
     badgeParts.push(settings.claim_excellence_guaranteed_text.trim().toUpperCase());
   }
 
   const checkClaims = [
     {
-      visible: settings.claim_down_payments_visible,
-      text: settings.claim_down_payments_text,
+      visible: Boolean(settings?.claim_down_payments_visible),
+      text: settings?.claim_down_payments_text || "",
     },
     {
-      visible: settings.claim_fast_deals_visible,
-      text: settings.claim_fast_deals_text,
+      visible: Boolean(settings?.claim_fast_deals_visible),
+      text: settings?.claim_fast_deals_text || "",
     },
     {
-      visible: settings.claim_immediate_pickup_visible,
-      text: settings.claim_immediate_pickup_text,
+      visible: Boolean(settings?.claim_immediate_pickup_visible),
+      text: settings?.claim_immediate_pickup_text || "",
     },
   ].filter((c) => c.visible && c.text.trim().length > 0);
 
   const subtitleText = [
-    settings.hero_subtitle.trim(),
-    settings.claim_easy_approval_visible && settings.claim_easy_approval_text.trim()
+    (settings?.hero_subtitle || "").trim(),
+    settings?.claim_easy_approval_visible && settings?.claim_easy_approval_text?.trim()
       ? settings.claim_easy_approval_text.trim().toUpperCase()
       : "",
   ]
@@ -159,10 +159,10 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
           )}
 
           {/* Contact Tagline Line */}
-          {settings.hero_tagline_line.trim() && (
+          {(settings?.hero_tagline_line || "").trim() && (
             <p className="mt-4 text-xs font-medium tracking-wide text-slate-400">
               {settings.hero_tagline_line}
-              {settings.claim_warranty_visible && settings.claim_warranty_text.trim()
+              {settings?.claim_warranty_visible && settings?.claim_warranty_text?.trim()
                 ? ` • ${settings.claim_warranty_text}`
                 : ""}
             </p>

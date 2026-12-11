@@ -31,9 +31,12 @@ interface StorefrontClientProps {
 
 export function StorefrontClient({
   settings,
-  vehicles,
-  testimonials,
+  vehicles = [],
+  testimonials = [],
 }: StorefrontClientProps) {
+  const safeVehicles = Array.isArray(vehicles) ? vehicles : [];
+  const safeTestimonials = Array.isArray(testimonials) ? testimonials : [];
+
   const [filters, setFilters] = useState<SearchFilters>({
     maxPrice: "",
     query: "",
@@ -41,7 +44,7 @@ export function StorefrontClient({
   });
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
-  const hasTestimonials = testimonials.length > 0;
+  const hasTestimonials = safeTestimonials.length > 0;
 
   const hasActiveFilters = Boolean(
     filters.maxPrice.trim() || filters.query.trim() || filters.year.trim()
@@ -53,12 +56,12 @@ export function StorefrontClient({
     const queryVal = filters.query.trim().toLowerCase();
     const yearVal = filters.year.trim() ? Number(filters.year) : null;
 
-    return vehicles.filter((v) => {
+    return safeVehicles.filter((v) => {
       if (maxPriceVal !== null && Number.isFinite(maxPriceVal) && maxPriceVal > 0) {
-        if (v.full_price > maxPriceVal) return false;
+        if ((v.full_price ?? 0) > maxPriceVal) return false;
       }
       if (queryVal) {
-        const haystack = `${v.name} ${v.make} ${v.model} ${v.specs_line}`.toLowerCase();
+        const haystack = `${v.name || ""} ${v.make || ""} ${v.model || ""} ${v.specs_line || ""}`.toLowerCase();
         if (!haystack.includes(queryVal)) return false;
       }
       if (yearVal !== null && Number.isFinite(yearVal) && yearVal > 0) {
@@ -66,25 +69,29 @@ export function StorefrontClient({
       }
       return true;
     });
-  }, [vehicles, filters]);
+  }, [safeVehicles, filters]);
 
   const featuredVehicles = useMemo(() => {
-    const featured = vehicles.filter((v) => v.is_featured);
-    return featured.length > 0 ? featured : vehicles.slice(0, 4);
-  }, [vehicles]);
+    const featured = safeVehicles.filter((v) => v.is_featured);
+    return featured.length > 0 ? featured : safeVehicles.slice(0, 4);
+  }, [safeVehicles]);
 
   const remainingVehicles = useMemo(() => {
     const featuredIds = new Set(featuredVehicles.map((v) => v.id));
-    return vehicles.filter((v) => !featuredIds.has(v.id));
-  }, [vehicles, featuredVehicles]);
+    return safeVehicles.filter((v) => !featuredIds.has(v.id));
+  }, [safeVehicles, featuredVehicles]);
 
   // Special Deals: Lowest-down-payment available vehicles
   const specialDeals = useMemo(() => {
-    return [...vehicles]
+    return [...safeVehicles]
       .filter((v) => v.status !== "sold")
-      .sort((a, b) => a.down_payment - b.down_payment || a.full_price - b.full_price)
+      .sort(
+        (a, b) =>
+          (a.down_payment ?? 0) - (b.down_payment ?? 0) ||
+          (a.full_price ?? 0) - (b.full_price ?? 0)
+      )
       .slice(0, 4);
-  }, [vehicles]);
+  }, [safeVehicles]);
 
   const handleSearchSubmit = () => {
     const el = document.getElementById("inventory");
@@ -242,7 +249,7 @@ export function StorefrontClient({
                         </h3>
                       </div>
                       <span className="text-xs font-semibold text-slate-400">
-                        {vehicles.length} total vehicles in inventory
+                        {safeVehicles.length} total vehicles in inventory
                       </span>
                     </div>
 
@@ -380,13 +387,15 @@ export function StorefrontClient({
               </div>
 
               <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {testimonials.map((t) => (
+                {safeTestimonials.map((t) => {
+                  const stars = Math.min(5, Math.max(1, Math.round(Number(t.rating) || 5)));
+                  return (
                   <blockquote
                     key={t.id}
                     className="flex h-full flex-col rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-lg"
                   >
                     <div className="flex items-center gap-1 text-amber-400">
-                      {Array.from({ length: Math.min(5, Math.max(1, t.rating)) }).map((_, i) => (
+                      {Array.from({ length: stars }).map((_, i) => (
                         <Star key={i} className="h-4 w-4 fill-amber-400" />
                       ))}
                     </div>
@@ -404,7 +413,8 @@ export function StorefrontClient({
                       )}
                     </footer>
                   </blockquote>
-                ))}
+                  );
+                })}
               </div>
             </div>
           </section>

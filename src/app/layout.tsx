@@ -1,7 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+function getSafeSiteUrl(): URL {
+  const raw = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+  if (raw) {
+    try {
+      const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+      return new URL(normalized);
+    } catch {
+      // Fall through to safe localhost default
+    }
+  }
+  return new URL("http://localhost:3000");
+}
+
+const siteUrlObj = getSafeSiteUrl();
+const siteUrl = siteUrlObj.toString().replace(/\/$/, "");
 
 export const viewport: Viewport = {
   themeColor: "#090D16",
@@ -10,7 +24,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: siteUrlObj,
   title: {
     default: "ANDREW PRIME GROUP | Excellence & Integrity • Pre-Owned Luxury Vehicles",
     template: "%s | ANDREW PRIME GROUP",
@@ -35,9 +49,9 @@ export const metadata: Metadata = {
       "Premium inspected pre-owned vehicles ready for immediate pickup or delivery with low down payments and fast, transparent deals.",
     images: [
       {
-        url: "/images/kia-k5.jpg",
-        width: 1200,
-        height: 675,
+        url: "/images/hero-showroom.jpg",
+        width: 1600,
+        height: 760,
         alt: "Andrew Prime Group Luxury Automotive Dealership",
       },
     ],
@@ -47,7 +61,7 @@ export const metadata: Metadata = {
     title: "ANDREW PRIME GROUP | Excellence & Integrity • Drive Today",
     description:
       "Premium inspected vehicles available for immediate pickup or delivery with low down payments.",
-    images: ["/images/kia-k5.jpg"],
+    images: ["/images/hero-showroom.jpg"],
   },
   robots: {
     index: true,

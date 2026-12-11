@@ -222,7 +222,7 @@ export function VehicleDetailModal({
                   <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-300">
                     Financing Summary
                   </h3>
-                  {settings.claim_warranty_visible && settings.claim_warranty_text.trim() && (
+                  {settings?.claim_warranty_visible && settings?.claim_warranty_text?.trim() && (
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#10B981]">
                       <Check className="h-3.5 w-3.5" strokeWidth={3} />
                       {settings.claim_warranty_text}

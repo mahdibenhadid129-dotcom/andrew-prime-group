@@ -26,9 +26,11 @@ export function VehicleCard({
 }: VehicleCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const primaryImage = vehicle.images?.[0] || "";
+  const primaryImage = Array.isArray(vehicle?.images) && typeof vehicle.images[0] === "string"
+    ? vehicle.images[0]
+    : "";
   const showMonthly =
-    typeof vehicle.monthly_payment === "number" && vehicle.monthly_payment > 0;
+    typeof vehicle?.monthly_payment === "number" && vehicle.monthly_payment > 0;
 
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsapp_number,
@@ -148,7 +150,7 @@ export function VehicleCard({
         </div>
 
         {/* Warranty Trust Line */}
-        {settings.claim_warranty_visible && settings.claim_warranty_text.trim() && (
+        {settings?.claim_warranty_visible && settings?.claim_warranty_text?.trim() && (
           <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-300">
             <Check className="h-3.5 w-3.5 shrink-0 text-[#10B981]" strokeWidth={3} />
             <span className="line-clamp-1">{settings.claim_warranty_text}</span>

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { DEFAULT_SITE_SETTINGS } from "@/lib/defaults";
+import { normalizeSiteSettings, normalizeTestimonial, normalizeVehicle } from "@/lib/data";
 import {
   getOwnerUserId,
   getSessionTimeoutMs,
   isSupabaseConfigured,
 } from "@/lib/supabase/config";
 import { createSupabaseServerClient, verifyOwnerSession } from "@/lib/supabase/server";
-import type { Lead, SiteSettings, Testimonial, Vehicle } from "@/lib/types";
+import type { Lead } from "@/lib/types";
 import { AdminDashboard } from "./_components/AdminDashboard";
 import { AdminLoginForm } from "./_components/AdminLoginForm";
 
@@ -64,24 +64,21 @@ export default async function PrivateOwnerConsolePage({ searchParams }: AdminPag
     supabase.from("testimonials").select("*").order("created_at", { ascending: false }),
   ]);
 
-  const rawSettings = (settingsRes.data as Partial<SiteSettings> | null) || {};
-  const settings: SiteSettings = {
-    ...DEFAULT_SITE_SETTINGS,
-    ...rawSettings,
-    logo_url:
-      rawSettings.logo_url && rawSettings.logo_url !== "/images/logo.jpg"
-        ? rawSettings.logo_url
-        : DEFAULT_SITE_SETTINGS.logo_url,
-    hero_bg_url:
-      rawSettings.hero_bg_url && rawSettings.hero_bg_url !== "/images/hero-showroom.svg"
-        ? rawSettings.hero_bg_url
-        : DEFAULT_SITE_SETTINGS.hero_bg_url,
-    id: 1,
-  };
+  const settings = normalizeSiteSettings(
+    settingsRes.data as Record<string, unknown> | null | undefined
+  );
 
-  const vehicles = (vehiclesRes.data as Vehicle[] | null) || [];
-  const leads = (leadsRes.data as Lead[] | null) || [];
-  const testimonials = (testimonialsRes.data as Testimonial[] | null) || [];
+  const vehicles = Array.isArray(vehiclesRes.data)
+    ? (vehiclesRes.data as Record<string, unknown>[]).map((row, idx) =>
+        normalizeVehicle(row, idx)
+      )
+    : [];
+  const leads = Array.isArray(leadsRes.data) ? (leadsRes.data as Lead[]) : [];
+  const testimonials = Array.isArray(testimonialsRes.data)
+    ? (testimonialsRes.data as Record<string, unknown>[]).map((row, idx) =>
+        normalizeTestimonial(row, idx)
+      )
+    : [];
 
   return (
     <AdminDashboard
