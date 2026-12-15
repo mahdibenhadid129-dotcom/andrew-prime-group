@@ -34,16 +34,16 @@ export function SearchBar({
     <div className="relative z-20 mx-auto -mt-10 max-w-6xl px-4 sm:-mt-12 sm:px-6 lg:px-8">
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-white/10 bg-[#111827]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-5"
+        className="rounded-2xl border border-[#1E293B] bg-[#121920]/95 p-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-5"
         aria-label="Vehicle Inventory Search"
       >
-        {/* Exactly 3 inputs + 1 Search button — ZERO dropdowns */}
+        {/* 3 Clean Inputs + Solid Emerald Search Button */}
         <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3 lg:grid-cols-[1fr_1.15fr_0.85fr_auto] lg:items-end">
           {/* Input 1: MAX PRICE ($) */}
           <div className="min-w-0">
             <label
               htmlFor="search-max-price"
-              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#CBD5E1]"
             >
               MAX PRICE ($)
             </label>
@@ -58,7 +58,7 @@ export function SearchBar({
                 value={filters.maxPrice}
                 onChange={(e) => onChange({ ...filters, maxPrice: e.target.value })}
                 placeholder="Enter Max Price"
-                className="h-12 w-full rounded-lg border border-white/15 bg-[#1B2434] pl-10 pr-3.5 text-sm text-white placeholder-slate-400 transition-colors focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+                className="h-12 w-full rounded-lg border border-[#1E293B] bg-[#18222C] pl-10 pr-3.5 text-sm text-white placeholder-slate-400 transition-colors focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
               />
             </div>
           </div>
@@ -67,7 +67,7 @@ export function SearchBar({
           <div className="min-w-0">
             <label
               htmlFor="search-make-model"
-              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#CBD5E1]"
             >
               CAR MAKE / MODEL
             </label>
@@ -78,8 +78,8 @@ export function SearchBar({
                 type="text"
                 value={filters.query}
                 onChange={(e) => onChange({ ...filters, query: e.target.value })}
-                placeholder="Kia, Infiniti, Ford..."
-                className="h-12 w-full rounded-lg border border-white/15 bg-[#1B2434] pl-10 pr-3.5 text-sm text-white placeholder-slate-400 transition-colors focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+                placeholder="Honda, GMC, Toyota..."
+                className="h-12 w-full rounded-lg border border-[#1E293B] bg-[#18222C] pl-10 pr-3.5 text-sm text-white placeholder-slate-400 transition-colors focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
               />
             </div>
           </div>
@@ -88,7 +88,7 @@ export function SearchBar({
           <div className="min-w-0">
             <label
               htmlFor="search-year"
-              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-slate-300"
+              className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.12em] text-[#CBD5E1]"
             >
               YEAR
             </label>
@@ -102,16 +102,16 @@ export function SearchBar({
                 max={2035}
                 value={filters.year}
                 onChange={(e) => onChange({ ...filters, year: e.target.value })}
-                placeholder="2021"
-                className="h-12 w-full rounded-lg border border-white/15 bg-[#1B2434] pl-10 pr-3.5 text-sm text-white placeholder-slate-400 transition-colors focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+                placeholder="2016"
+                className="h-12 w-full rounded-lg border border-[#1E293B] bg-[#18222C] pl-10 pr-3.5 text-sm text-white placeholder-slate-400 transition-colors focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
               />
             </div>
           </div>
 
-          {/* Solid Crimson-Red Search Button */}
+          {/* Solid Emerald Search Button */}
           <button
             type="submit"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-7 text-sm font-bold text-white shadow-lg shadow-red-950/50 transition-all hover:bg-[#EF4444] active:scale-[0.99] md:col-span-3 lg:col-span-1 lg:w-auto whitespace-nowrap"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-7 text-sm font-bold text-white shadow-lg shadow-emerald-950/50 transition-all hover:bg-[#047857] active:scale-[0.99] md:col-span-3 lg:col-span-1 lg:w-auto whitespace-nowrap"
           >
             <Search className="h-4 w-4 shrink-0" />
             <span>Search Cars</span>
@@ -120,7 +120,7 @@ export function SearchBar({
 
         {/* Active filter bar */}
         {hasActiveFilters && (
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs text-slate-300">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E293B] pt-3 text-xs text-[#CBD5E1]">
             <span>
               Showing <strong className="text-white">{matchCount}</strong>{" "}
               {matchCount === 1 ? "matching vehicle" : "matching vehicles"}
@@ -128,7 +128,7 @@ export function SearchBar({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#EF4444] transition-colors hover:text-red-300"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#10B981] transition-colors hover:text-[#34D399]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Clear Filters</span>

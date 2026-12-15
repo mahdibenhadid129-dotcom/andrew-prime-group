@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Car, Check, Phone } from "lucide-react";
+import { Car, Check, MessageSquare } from "lucide-react";
 import type { SiteSettings, Vehicle } from "@/lib/types";
 import {
-  buildTelHref,
+  buildSmsHref,
   buildVehicleWhatsAppMessage,
   buildWhatsAppUrl,
   formatCurrency,
@@ -26,9 +26,10 @@ export function VehicleCard({
 }: VehicleCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  const primaryImage = Array.isArray(vehicle?.images) && typeof vehicle.images[0] === "string"
-    ? vehicle.images[0]
-    : "";
+  const primaryImage =
+    Array.isArray(vehicle?.images) && typeof vehicle.images[0] === "string"
+      ? vehicle.images[0]
+      : "";
   const showMonthly =
     typeof vehicle?.monthly_payment === "number" && vehicle.monthly_payment > 0;
 
@@ -36,7 +37,7 @@ export function VehicleCard({
     settings.whatsapp_number,
     buildVehicleWhatsAppMessage(vehicle, settings)
   );
-  const telHref = buildTelHref(settings.phone_tel);
+  const smsHref = buildSmsHref(settings.phone_tel);
 
   const handleCardClick = () => {
     if (!previewMode && onSelect) {
@@ -55,19 +56,19 @@ export function VehicleCard({
           onSelect(vehicle);
         }
       }}
-      className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111827] shadow-xl transition-all duration-300 ${
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border border-[#1E293B] bg-[#121920] shadow-xl transition-all duration-300 ${
         previewMode
           ? ""
-          : "cursor-pointer hover:-translate-y-1 hover:border-white/25 hover:shadow-2xl"
+          : "cursor-pointer hover:-translate-y-1 hover:border-[#10B981]/45 hover:shadow-2xl"
       }`}
     >
       {/* Vehicle Photo */}
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#0B1120]">
+      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#0B1014]">
         {primaryImage && !imgFailed ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={primaryImage}
-            alt={`${vehicle.year} ${vehicle.name}`}
+            alt={vehicle.name}
             loading="lazy"
             className={`h-full w-full object-cover transition-transform duration-500 ${
               previewMode ? "" : "group-hover:scale-105"
@@ -75,27 +76,27 @@ export function VehicleCard({
             onError={() => setImgFailed(true)}
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0F172A] via-[#162033] to-[#090D16] p-4 text-center">
-            <Car className="h-10 w-10 text-slate-500" />
-            <span className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+          <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#121920] via-[#0B1014] to-[#064E3B]/35 p-4 text-center">
+            <Car className="h-10 w-10 text-[#10B981]/60" />
+            <span className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-[#CBD5E1]">
               {vehicle.make} {vehicle.model}
             </span>
           </div>
         )}
 
-        {/* Top-left Pill Badge: "$X DOWN PAYMENT" (always THIS vehicle's own down_payment) */}
-        <div className="absolute left-3 top-3 rounded-full border border-white/20 bg-[#0F172A]/85 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md backdrop-blur-md">
+        {/* Top-left Emerald Pill Badge: "$X DOWN PAYMENT" */}
+        <div className="absolute left-3 top-3 rounded-full bg-[#059669] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-md">
           {formatCurrency(vehicle.down_payment)} DOWN PAYMENT
         </div>
 
         {/* Status Badge (Sold / Pending) */}
         {vehicle.status === "sold" && (
-          <div className="absolute right-3 top-3 rounded-full bg-[#DC2626] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
+          <div className="absolute right-3 top-3 rounded-full bg-red-600 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
             SOLD
           </div>
         )}
         {vehicle.status === "pending" && (
-          <div className="absolute right-3 top-3 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-950 shadow-lg">
+          <div className="absolute right-3 top-3 rounded-full bg-[#D97706] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white shadow-lg">
             PENDING
           </div>
         )}
@@ -103,19 +104,19 @@ export function VehicleCard({
 
       {/* Card Body — flex-1 ensures equal heights and bottom-aligned actions */}
       <div className="flex flex-1 flex-col p-4">
-        {/* Title WITHOUT year (year stored separately for search & detail view) */}
+        {/* Bold Vehicle Title */}
         <h3 className="line-clamp-1 text-[17px] font-extrabold tracking-tight text-white">
           {vehicle.name}
         </h3>
 
-        {/* Single-line specs */}
-        <p className="mt-0.5 line-clamp-1 text-xs font-medium text-slate-400">
+        {/* Single-line Specs Subtitle */}
+        <p className="mt-0.5 line-clamp-1 text-xs font-medium text-[#CBD5E1]/75">
           {vehicle.specs_line || `${vehicle.transmission} • Inspected`}
         </p>
 
-        {/* Metrics Row: FULL PRICE | DOWN | MONTHLY (hide Monthly cleanly if omitted) */}
+        {/* 3-Column Pricing Breakdown: FULL PRICE | DOWN | MONTHLY */}
         <div
-          className={`mt-3.5 grid gap-2 border-t border-white/10 pt-3 ${
+          className={`mt-3.5 grid gap-2 border-t border-[#1E293B] pt-3 ${
             showMonthly ? "grid-cols-3" : "grid-cols-2"
           }`}
         >
@@ -149,15 +150,15 @@ export function VehicleCard({
           )}
         </div>
 
-        {/* Warranty Trust Line */}
+        {/* Emerald Checkmark Trust Line: Clean Title • Ready to Drive */}
         {settings?.claim_warranty_visible && settings?.claim_warranty_text?.trim() && (
-          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-slate-300">
+          <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#CBD5E1]">
             <Check className="h-3.5 w-3.5 shrink-0 text-[#10B981]" strokeWidth={3} />
             <span className="line-clamp-1">{settings.claim_warranty_text}</span>
           </div>
         )}
 
-        {/* Bottom Action Row pinned with mt-auto so all cards align in one straight row */}
+        {/* Dual Action Buttons pinned with mt-auto: WhatsApp & Text Us */}
         <div className="mt-auto grid grid-cols-2 gap-2.5 pt-4">
           <a
             href={previewMode ? undefined : whatsappHref}
@@ -167,22 +168,22 @@ export function VehicleCard({
               e.stopPropagation();
               if (previewMode) e.preventDefault();
             }}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#059669]"
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-[#10B981]/50 bg-[#10B981]/15 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#10B981]/25"
           >
-            <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+            <WhatsAppIcon className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
             <span>WhatsApp</span>
           </a>
 
           <a
-            href={previewMode ? undefined : telHref}
+            href={previewMode ? undefined : smsHref}
             onClick={(e) => {
               e.stopPropagation();
               if (previewMode) e.preventDefault();
             }}
-            className="flex items-center justify-center gap-1.5 rounded-lg bg-[#DC2626] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#EF4444]"
+            className="flex items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#047857]"
           >
-            <Phone className="h-3.5 w-3.5 shrink-0" />
-            <span>Call</span>
+            <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+            <span>Text Us</span>
           </a>
         </div>
       </div>

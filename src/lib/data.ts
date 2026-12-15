@@ -56,19 +56,29 @@ function safeImagesArray(raw: unknown, fallbackImage?: unknown): string[] {
   return list;
 }
 
+const LEGACY_LOGOS = new Set(["/images/logo.jpg", "/images/andrew-logo.png"]);
+const LEGACY_HEROES = new Set(["/images/hero-showroom.svg", "/images/hero-showroom.jpg"]);
+
 /**
- * Guarantees a complete, null-free SiteSettings object even if any column in Supabase is NULL.
+ * Guarantees a complete, null-free SiteSettings object even if any column in Supabase is NULL
+ * or still holds pre-rebrand legacy defaults.
  */
 export function normalizeSiteSettings(raw: Record<string, unknown> | null | undefined): SiteSettings {
   if (!raw || typeof raw !== "object") return { ...DEFAULT_SITE_SETTINGS };
 
+  // If the Supabase row still has the unmigrated previous brand name, serve the new Micheal's Auto Sales defaults
+  const rawName = typeof raw.dealership_name === "string" ? raw.dealership_name.trim().toUpperCase() : "";
+  if (rawName === "ANDREW PRIME GROUP") {
+    return { ...DEFAULT_SITE_SETTINGS };
+  }
+
   const rawLogo = typeof raw.logo_url === "string" ? raw.logo_url.trim() : "";
   const logoUrl =
-    rawLogo && rawLogo !== "/images/logo.jpg" ? rawLogo : DEFAULT_SITE_SETTINGS.logo_url;
+    rawLogo && !LEGACY_LOGOS.has(rawLogo) ? rawLogo : DEFAULT_SITE_SETTINGS.logo_url;
 
   const rawHero = typeof raw.hero_bg_url === "string" ? raw.hero_bg_url.trim() : "";
   const heroBgUrl =
-    rawHero && rawHero !== "/images/hero-showroom.svg"
+    rawHero && !LEGACY_HEROES.has(rawHero)
       ? rawHero
       : DEFAULT_SITE_SETTINGS.hero_bg_url;
 
@@ -283,14 +293,20 @@ export async function getPublicStorefrontData(): Promise<StorefrontData> {
       );
       const realVehicles = dbVehicles.filter((v) => !v.is_sample);
 
+      // If only legacy sample cars (e.g. Kia K5) exist in DB before rebrand migration, serve the new Micheal's showcase cars
+      const hasLegacySamplesOnly =
+        realVehicles.length === 0 &&
+        dbVehicles.length > 0 &&
+        dbVehicles.some((v) => v.name === "Kia K5 Sport Sedan" && v.is_sample);
+
       // Automatic rule: as soon as any real vehicle (is_sample = false) exists,
       // show ONLY real vehicles. Otherwise show sample showcase vehicles.
       const activePool =
         realVehicles.length > 0
           ? realVehicles
-          : dbVehicles.length > 0
-          ? dbVehicles
-          : FALLBACK_SAMPLE_VEHICLES;
+          : hasLegacySamplesOnly || dbVehicles.length === 0
+          ? FALLBACK_SAMPLE_VEHICLES
+          : dbVehicles;
 
       vehicles = activePool.filter((v) =>
         settings.hide_sold_vehicles ? v.status !== "sold" : true

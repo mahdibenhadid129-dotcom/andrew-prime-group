@@ -14,24 +14,24 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#090D16] px-4 text-center text-slate-100">
-      <div className="max-w-md rounded-2xl border border-white/10 bg-[#111827] p-8 shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-[#0B1014] px-4 text-center text-[#CBD5E1]">
+      <div className="max-w-md rounded-2xl border border-[#1E293B] bg-[#121920] p-8 shadow-2xl">
         <h1 className="text-xl font-extrabold uppercase tracking-wide text-white">
-          ANDREW PRIME GROUP
+          MICHEAL&apos;S AUTO SALES
         </h1>
-        <p className="mt-3 text-sm text-slate-300">
-          Something interrupted the page load. Please retry or contact our team directly at{" "}
-          <a href="tel:+14695766154" className="font-bold text-[#EF4444] hover:underline">
-            +1 (469) 576-6154
+        <p className="mt-3 text-sm text-[#CBD5E1]">
+          Something interrupted the page load. Please retry or text/WhatsApp us directly at{" "}
+          <a href="sms:+13322707352" className="font-bold text-[#10B981] hover:underline">
+            +1 (332) 270-7352
           </a>
           .
         </p>
         <button
           type="button"
           onClick={reset}
-          className="mt-6 rounded-lg bg-[#DC2626] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#EF4444]"
+          className="mt-6 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#047857]"
         >
-          Reload Showroom
+          Reload Inventory
         </button>
       </div>
     </div>

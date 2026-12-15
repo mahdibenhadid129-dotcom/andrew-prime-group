@@ -220,15 +220,15 @@ export function VehicleEditorModal({
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    Card Title (WITHOUT Year) *
+                    Vehicle Title *
                   </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., Kia K5 Sport Sedan"
-                    className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white placeholder-slate-500 focus:border-[#EF4444] focus:outline-none"
+                    placeholder="e.g., 2016 Honda Accord Sport"
+                    className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-500 focus:border-[#10B981] focus:outline-none"
                   />
                 </div>
 
@@ -486,7 +486,7 @@ export function VehicleEditorModal({
                       JPG, PNG, or WebP only (max 5 MB each). First photo is the card cover.
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#DC2626] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#EF4444]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#047857]">
                     {uploading ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -590,7 +590,7 @@ export function VehicleEditorModal({
                 <button
                   type="submit"
                   disabled={isPending || uploading}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-6 text-sm font-bold text-white shadow-lg hover:bg-[#EF4444] disabled:opacity-50"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#059669] px-6 text-sm font-bold text-white shadow-lg hover:bg-[#047857] disabled:opacity-50"
                 >
                   {isPending ? (
                     <>
@@ -611,7 +611,7 @@ export function VehicleEditorModal({
             <div className="lg:col-span-4">
               <div className="sticky top-0 rounded-2xl border border-white/10 bg-[#090D16] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#EF4444]">
+                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#10B981]">
                     Live Card Preview
                   </span>
                   <span className="text-[11px] text-slate-400">Public View</span>

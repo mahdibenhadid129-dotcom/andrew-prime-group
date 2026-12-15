@@ -58,7 +58,7 @@ export function LeadForm({
       };
 
       if (!res.ok || !payload.ok) {
-        setError(payload.error || "Unable to submit right now. Please try WhatsApp or Call.");
+        setError(payload.error || "Unable to submit right now. Please try WhatsApp or Text Us.");
         return;
       }
 
@@ -68,7 +68,7 @@ export function LeadForm({
       setEmail("");
       setMessage("");
     } catch {
-      setError("Network error. Please message us on WhatsApp or call us directly.");
+      setError("Network error. Please message us on WhatsApp or text us directly.");
     } finally {
       setSubmitting(false);
     }
@@ -82,7 +82,7 @@ export function LeadForm({
     const waHref = buildWhatsAppUrl(settings.whatsapp_number, followUpMessage);
 
     return (
-      <div className="rounded-xl border border-[#10B981]/40 bg-[#10B981]/12 p-5 text-center sm:p-6">
+      <div className="rounded-xl border border-[#10B981]/45 bg-[#059669]/15 p-5 text-center sm:p-6">
         <CheckCircle2 className="mx-auto h-10 w-10 text-[#10B981]" />
         <h4 className="mt-3 text-lg font-bold text-white">Request Received!</h4>
         <p className="mt-1.5 text-sm text-emerald-100/90">
@@ -95,7 +95,7 @@ export function LeadForm({
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-5 py-3 text-sm font-bold text-white shadow-lg transition-colors hover:bg-[#059669] sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-5 py-3 text-sm font-bold text-white shadow-lg transition-colors hover:bg-[#047857] sm:w-auto"
           >
             <WhatsAppIcon className="h-4 w-4" />
             <span>Continue on WhatsApp</span>
@@ -119,7 +119,7 @@ export function LeadForm({
         <div>
           <label
             htmlFor={`lead-name-${source}`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]"
           >
             Full Name *
           </label>
@@ -132,14 +132,14 @@ export function LeadForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="John Anderson"
-            className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+            className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
           />
         </div>
 
         <div>
           <label
             htmlFor={`lead-phone-${source}`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]"
           >
             Phone Number *
           </label>
@@ -151,15 +151,15 @@ export function LeadForm({
             maxLength={35}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+1 (469) 555-0192"
-            className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+            placeholder="+1 (332) 555-0192"
+            className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
           />
         </div>
 
         <div className={compact ? "" : "sm:col-span-2"}>
           <label
             htmlFor={`lead-email-${source}`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]"
           >
             Email Address *
           </label>
@@ -172,7 +172,7 @@ export function LeadForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+            className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-400 focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
           />
         </div>
       </div>
@@ -180,7 +180,7 @@ export function LeadForm({
       <div>
         <label
           htmlFor={`lead-message-${source}`}
-          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-300"
+          className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#CBD5E1]"
         >
           Message / Notes
         </label>
@@ -195,7 +195,7 @@ export function LeadForm({
               ? `I'm interested in the ${vehicleTitle}. Please contact me with availability and next steps.`
               : "Tell us which vehicle you're interested in or any questions you have..."
           }
-          className="w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-[#EF4444] focus:outline-none focus:ring-1 focus:ring-[#EF4444]"
+          className="w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981]"
         />
       </div>
 
@@ -211,7 +211,7 @@ export function LeadForm({
       <button
         type="submit"
         disabled={submitting}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-6 text-sm font-bold text-white shadow-lg shadow-red-950/50 transition-all hover:bg-[#EF4444] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-6 text-sm font-bold text-white shadow-lg shadow-emerald-950/60 transition-all hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? (
           <>

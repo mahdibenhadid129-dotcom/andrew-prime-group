@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="goldRing" x1="16" y1="10" x2="104" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="35%" stop-color="#F59E0B"/>
+      <stop offset="70%" stop-color="#B45309"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+    <linearGradient id="emeraldFill" x1="20" y1="16" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="55%" stop-color="#064E3B"/>
+      <stop offset="100%" stop-color="#0B1014"/>
+    </linearGradient>
+    <linearGradient id="carMetal" x1="26" y1="42" x2="94" y2="68" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="50%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="emeraldAccent" x1="24" y1="54" x2="96" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Luxury Shield Crest -->
+  <path
+    d="M60 6 L104 22 V56 C104 84 85 104 60 114 C35 104 16 84 16 56 V22 L60 6 Z"
+    fill="url(#emeraldFill)"
+    stroke="url(#goldRing)"
+    stroke-width="3.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Inner Subtle Gold Trim -->
+  <path
+    d="M60 12.5 L97.5 26 V55.5 C97.5 79.5 81 97.5 60 106.5 C39 97.5 22.5 79.5 22.5 55.5 V26 L60 12.5 Z"
+    fill="#0B1014"
+    fill-opacity="0.55"
+    stroke="url(#goldRing)"
+    stroke-opacity="0.65"
+    stroke-width="1.25"
+    stroke-linejoin="round"
+  />
+
+  <!-- Emerald Horizon Glow -->
+  <path
+    d="M28 66 H92"
+    stroke="url(#emeraldAccent)"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-opacity="0.9"
+  />
+
+  <!-- Sleek Luxury Car Silhouette -->
+  <path
+    d="M26 57 C28 50 36 46 44 45 L53 36 C57 33 65 33 72 36 L82 44 C88 46 93 49 94 55 L93 60 H27 Z"
+    fill="url(#carMetal)"
+  />
+  <!-- Cabin Glass -->
+  <path
+    d="M46 44.5 L54.5 38 C58 35.8 64.5 35.8 69.5 38 L77.5 44.5 Z"
+    fill="#0B1014"
+  />
+  <!-- Gold Accent Grille & Headlights -->
+  <path d="M30 53 L39 51.5 L37.5 55 L30.5 55.5 Z" fill="#F59E0B"/>
+  <path d="M84 52 L91.5 53 L91 55.5 L83.5 54.5 Z" fill="#10B981"/>
+  <!-- Wheels -->
+  <circle cx="40" cy="60" r="6" fill="#0B1014" stroke="#F59E0B" stroke-width="2"/>
+  <circle cx="40" cy="60" r="2" fill="#E2E8F0"/>
+  <circle cx="80" cy="60" r="6" fill="#0B1014" stroke="#F59E0B" stroke-width="2"/>
+  <circle cx="80" cy="60" r="2" fill="#E2E8F0"/>
+
+  <!-- Crisp Monogram & Crest Typography -->
+  <text
+    x="60"
+    y="82"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif"
+    font-size="15"
+    font-weight="800"
+    letter-spacing="2"
+  >MAS</text>
+  <text
+    x="60"
+    y="94"
+    text-anchor="middle"
+    fill="#FBBF24"
+    font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif"
+    font-size="6.8"
+    font-weight="700"
+    letter-spacing="1.4"
+  >AUTO SALES</text>
+</svg>

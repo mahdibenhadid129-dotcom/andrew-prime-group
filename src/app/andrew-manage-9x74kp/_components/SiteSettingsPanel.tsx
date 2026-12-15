@@ -489,7 +489,7 @@ export function SiteSettingsPanel({
                 type="text"
                 value={draft.hero_headline_accent}
                 onChange={(e) => setDraft({ ...draft, hero_headline_accent: e.target.value })}
-                className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3 text-sm text-[#EF4444] font-bold focus:border-[#EF4444] focus:outline-none"
+                className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3 text-sm text-[#10B981] font-bold focus:border-[#10B981] focus:outline-none"
               />
             </div>
 
@@ -583,7 +583,7 @@ export function SiteSettingsPanel({
           <button
             type="submit"
             disabled={isSavingSettings || uploadingField !== null}
-            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#DC2626] px-6 text-sm font-bold text-white shadow-lg hover:bg-[#EF4444] disabled:opacity-50"
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#059669] px-6 text-sm font-bold text-white shadow-lg hover:bg-[#047857] disabled:opacity-50"
           >
             {isSavingSettings ? (
               <>
@@ -694,7 +694,7 @@ export function SiteSettingsPanel({
             <button
               type="submit"
               disabled={isSavingT}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#DC2626] px-4 text-xs font-bold text-white hover:bg-[#EF4444] disabled:opacity-50"
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#059669] px-4 text-xs font-bold text-white hover:bg-[#047857] disabled:opacity-50"
             >
               {isSavingT ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

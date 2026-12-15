@@ -54,29 +54,29 @@ GRANT EXECUTE ON FUNCTION public.set_updated_at() TO authenticated;
 -- 2A. SITE SETTINGS (singleton row id = 1)
 CREATE TABLE IF NOT EXISTS public.site_settings (
   id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  dealership_name text NOT NULL DEFAULT 'ANDREW PRIME GROUP',
-  tagline text NOT NULL DEFAULT 'EXCELLENCE & INTEGRITY • EST. USA',
-  phone_display text NOT NULL DEFAULT '+1 (469) 576-6154',
-  phone_tel text NOT NULL DEFAULT '+14695766154',
-  whatsapp_number text NOT NULL DEFAULT '14695766154',
-  email text NOT NULL DEFAULT 'andrewprimegroup@gmail.com',
-  social_handle text NOT NULL DEFAULT '@andrewprimegroup',
-  logo_url text NOT NULL DEFAULT '/images/andrew-logo.png',
-  hero_bg_url text NOT NULL DEFAULT '/images/hero-showroom.jpg',
+  dealership_name text NOT NULL DEFAULT 'MICHEAL''S AUTO SALES',
+  tagline text NOT NULL DEFAULT 'AFFORDABLE USED CARS • EASY FINANCING',
+  phone_display text NOT NULL DEFAULT '+1 (332) 270-7352',
+  phone_tel text NOT NULL DEFAULT '+13322707352',
+  whatsapp_number text NOT NULL DEFAULT '13322707352',
+  email text NOT NULL DEFAULT 'michealsautosales@gmail.com',
+  social_handle text NOT NULL DEFAULT '@micheals.auto.sal4',
+  logo_url text NOT NULL DEFAULT '/images/micheals-logo.svg',
+  hero_bg_url text NOT NULL DEFAULT '/images/micheals-hero-showroom.jpg',
 
   -- Editable hero copy
-  hero_headline_line1 text NOT NULL DEFAULT 'EXCELLENCE &',
-  hero_headline_line2 text NOT NULL DEFAULT 'INTEGRITY.',
+  hero_headline_line1 text NOT NULL DEFAULT 'AFFORDABLE',
+  hero_headline_line2 text NOT NULL DEFAULT 'CARS.',
   hero_headline_line3_prefix text NOT NULL DEFAULT 'DRIVE',
   hero_headline_accent text NOT NULL DEFAULT 'TODAY.',
-  hero_subtitle text NOT NULL DEFAULT 'QUALITY PRE-OWNED VEHICLES • LOW DOWN PAYMENTS FROM $250',
-  hero_tagline_line text NOT NULL DEFAULT 'WhatsApp / Call / Text',
+  hero_subtitle text NOT NULL DEFAULT 'QUALITY PRE-OWNED VEHICLES • LOW DOWN PAYMENTS FROM $300',
+  hero_tagline_line text NOT NULL DEFAULT 'WhatsApp / Text: +1 (332) 270-7352',
 
   -- Individually editable and hideable hero & trust claims
-  claim_verified_business_text text NOT NULL DEFAULT 'VERIFIED BUSINESS',
+  claim_verified_business_text text NOT NULL DEFAULT 'LIMITED BUDGET FRIENDLY',
   claim_verified_business_visible boolean NOT NULL DEFAULT true,
 
-  claim_down_payments_text text NOT NULL DEFAULT 'Down Payments Starting at $250',
+  claim_down_payments_text text NOT NULL DEFAULT 'Down Payments Starting at $300',
   claim_down_payments_visible boolean NOT NULL DEFAULT true,
 
   claim_fast_deals_text text NOT NULL DEFAULT 'Fast & Transparent Deals',
@@ -88,10 +88,10 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   claim_easy_approval_text text NOT NULL DEFAULT 'Easy Approval',
   claim_easy_approval_visible boolean NOT NULL DEFAULT true,
 
-  claim_excellence_guaranteed_text text NOT NULL DEFAULT 'Excellence & Integrity Guaranteed',
+  claim_excellence_guaranteed_text text NOT NULL DEFAULT 'Easy Financing',
   claim_excellence_guaranteed_visible boolean NOT NULL DEFAULT true,
 
-  claim_warranty_text text NOT NULL DEFAULT '1-Year Warranty Included',
+  claim_warranty_text text NOT NULL DEFAULT 'Clean Title • Ready to Drive',
   claim_warranty_visible boolean NOT NULL DEFAULT true,
 
   disclaimer_text text NOT NULL DEFAULT 'Estimated monthly payments are for illustrative purposes only and do not constitute an official financing offer; final terms depend on down payment and verification.',
@@ -396,52 +396,28 @@ BEGIN
       vin, images, is_featured, status, is_sample, sort_order
     ) VALUES
     (
-      'Kia K5 Sport Sedan', 2022, 'Kia', 'K5', 5000, 500, 200, '24 Months',
-      'Low Mileage • Fully Inspected', '42,150 mi', '8-Speed Automatic', '1.6L Turbo I4', 'FWD',
-      'Wolf Gray Metallic', 'Black SynTex Sport', '5XXG64J29NG104821',
-      ARRAY['/images/kia-k5.jpg'], true, 'available', true, 1
+      '2016 Honda Accord Sport', 2016, 'Honda', 'Accord Sport', 3500, 300, 160, '24 Months',
+      'Sport Trim • Low Mileage', '68,400 mi', 'CVT Automatic w/ Paddle Shifters', '2.4L i-VTEC 4-Cyl', 'FWD',
+      'San Marino Red', 'Black Sport Cloth / Leatherette', '1HGCR2F54GA148290',
+      ARRAY['/images/honda-accord-2016.jpg'], true, 'available', true, 1
     ),
     (
-      'Infiniti Q50 Luxury Sedan', 2020, 'Infiniti', 'Q50', 4500, 500, 190, '24 Months',
-      'V6 Twin Turbo • Leather', '58,400 mi', '7-Speed Automatic', '3.0L V6 Twin-Turbo', 'RWD',
-      'Dynamic Sunstone Blue', 'Graphite Leather', 'JN1EV7AP8LM203419',
-      ARRAY['/images/infiniti-q50.svg'], true, 'available', true, 2
+      'GMC Sierra 2500 HD', 2018, 'GMC', 'Sierra 2500 HD', 10000, 500, 380, '36 Months',
+      'Crew Cab • Heavy Duty V8', '84,200 mi', '6-Speed Heavy-Duty Automatic', '6.0L Vortec V8', '4WD',
+      'Summit White', 'Jet Black Cloth', '1GT12REG8JF219405',
+      ARRAY['/images/gmc-sierra-2500hd.jpg'], true, 'available', true, 2
     ),
     (
-      'Lexus IS 350 F-Sport', 2021, 'Lexus', 'IS 350', 4000, 400, 180, '24 Months',
-      'F-Sport Trim • Sunroof • Reliable', '49,820 mi', '8-Speed Sport Direct-Shift', '3.5L V6 DOHC', 'RWD',
-      'Ultra White Pearl', 'Circuit Red NuLuxe', 'JTHGZ1B24M5041928',
-      ARRAY['/images/lexus-is350.svg'], true, 'available', true, 3
+      'Toyota Tundra CrewMax', 2017, 'Toyota', 'Tundra CrewMax', 5000, 500, 210, '24 Months',
+      'V8 Performance • Reliable Pickup', '91,650 mi', '6-Speed Automatic', '5.7L i-FORCE V8', '4WD',
+      'Silver Sky Metallic', 'Graphite Fabric', '5TFDY5F16HX603812',
+      ARRAY['/images/toyota-tundra-crewmax.jpg'], true, 'available', true, 3
     ),
     (
-      'Dodge Durango GT Sport', 2021, 'Dodge', 'Durango', 5000, 500, 220, '24 Months',
-      'Blacktop Package • V6 Power', '54,110 mi', '8-Speed Automatic', '3.6L Pentastar V6', 'AWD',
-      'DB Black Clearcoat', 'Black Leather / Suede', '1C4RDJDG7MC628194',
-      ARRAY['/images/dodge-durango.svg'], true, 'available', true, 4
-    ),
-    (
-      'Honda Accord Sport 2.0T', 2019, 'Honda', 'Accord', 3800, 250, 165, '24 Months',
-      'Turbocharged • Apple CarPlay • Clean Title', '63,900 mi', '10-Speed Automatic', '2.0L Turbo I4', 'FWD',
-      'Sonic Gray Metallic', 'Black Cloth / Leatherette', '1HGCV2F36KA019482',
-      ARRAY['/images/honda-accord.jpg'], false, 'available', true, 5
-    ),
-    (
-      'Toyota Camry XSE V6', 2019, 'Toyota', 'Camry', 3500, 300, 155, '24 Months',
-      'Panoramic Roof • Red Leather • Inspected', '67,250 mi', '8-Speed Automatic', '3.5L V6', 'FWD',
-      'Supersonic Red / Black Roof', 'Cockpit Red Leather', '4T1BZ1HK2KU028371',
-      ARRAY['/images/toyota-camry.svg'], false, 'available', true, 6
-    ),
-    (
-      'Ford Explorer XLT AWD', 2020, 'Ford', 'Explorer', 4800, 350, 210, '24 Months',
-      '3rd Row Seating • AWD • Backup Camera', '61,300 mi', '10-Speed Automatic', '2.3L EcoBoost I4', 'AWD',
-      'Magnetic Gray Metallic', 'Ebony ActiveX', '1FMSK8DH5LGB47201',
-      ARRAY['/images/ford-explorer.svg'], false, 'available', true, 7
-    ),
-    (
-      'BMW 330i M-Sport', 2021, 'BMW', '330i', 5500, 450, 230, '24 Months',
-      'M-Sport Package • Navigation • Leather', '46,780 mi', '8-Speed Sport Automatic', '2.0L TwinPower Turbo', 'RWD',
-      'Mineral Grey Metallic', 'Cognac Vernasca Leather', '3MW5R1J07M8B73915',
-      ARRAY['/images/bmw-330i.svg'], false, 'available', true, 8
+      '2015 Dodge Charger', 2015, 'Dodge', 'Charger', 3000, 800, 140, '24 Months',
+      'Sport Sedan • Clean & Ready', '79,300 mi', '8-Speed Automatic', '3.6L Pentastar V6', 'RWD',
+      'Granite Crystal Metallic', 'Black Sport Cloth', '2C3CDXBG7FH742198',
+      ARRAY['/images/dodge-charger-2015.jpg'], true, 'available', true, 4
     );
   END IF;
 END $$;

@@ -18,7 +18,7 @@ const siteUrlObj = getSafeSiteUrl();
 const siteUrl = siteUrlObj.toString().replace(/\/$/, "");
 
 export const viewport: Viewport = {
-  themeColor: "#090D16",
+  themeColor: "#0B1014",
   width: "device-width",
   initialScale: 1,
 };
@@ -26,42 +26,42 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: siteUrlObj,
   title: {
-    default: "ANDREW PRIME GROUP | Excellence & Integrity • Pre-Owned Luxury Vehicles",
-    template: "%s | ANDREW PRIME GROUP",
+    default: "MICHEAL'S AUTO SALES | Affordable Used Cars • Easy Financing",
+    template: "%s | MICHEAL'S AUTO SALES",
   },
   description:
-    "Premium inspected pre-owned vehicles available for immediate pickup or delivery with low down payments starting at $250, easy approval, and 1-year warranty included.",
+    "Quality pre-owned vehicles for a limited budget with low down payments starting at $300, fast & transparent deals, and ready for immediate pickup.",
   keywords: [
-    "Andrew Prime Group",
-    "luxury pre-owned vehicles",
+    "Micheal's Auto Sales",
+    "affordable used cars",
     "low down payment cars",
-    "used cars USA",
-    "easy approval auto financing",
+    "easy auto financing",
+    "quality pre-owned pickup trucks and sedans",
     "verified auto dealership",
   ],
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "ANDREW PRIME GROUP",
-    title: "ANDREW PRIME GROUP | Excellence & Integrity • Drive Today",
+    siteName: "MICHEAL'S AUTO SALES",
+    title: "MICHEAL'S AUTO SALES | Affordable Cars. Drive Today.",
     description:
-      "Premium inspected pre-owned vehicles ready for immediate pickup or delivery with low down payments and fast, transparent deals.",
+      "Handpicked quality pre-owned vehicles with low down payments from $300 and easy approval.",
     images: [
       {
-        url: "/images/hero-showroom.jpg",
+        url: "/images/micheals-hero-showroom.jpg",
         width: 1600,
         height: 760,
-        alt: "Andrew Prime Group Luxury Automotive Dealership",
+        alt: "Micheal's Auto Sales Dealership Showroom",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ANDREW PRIME GROUP | Excellence & Integrity • Drive Today",
+    title: "MICHEAL'S AUTO SALES | Affordable Cars. Drive Today.",
     description:
-      "Premium inspected vehicles available for immediate pickup or delivery with low down payments.",
-    images: ["/images/hero-showroom.jpg"],
+      "Quality pre-owned vehicles available for immediate pickup with low down payments from $300.",
+    images: ["/images/micheals-hero-showroom.jpg"],
   },
   robots: {
     index: true,
@@ -84,7 +84,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans bg-[#090D16] text-slate-100 antialiased selection:bg-[#DC2626] selection:text-white">
+      <body className="font-sans bg-[#0B1014] text-[#CBD5E1] antialiased selection:bg-[#059669] selection:text-white">
         {children}
       </body>
     </html>

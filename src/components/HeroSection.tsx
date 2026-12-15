@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, Star } from "lucide-react";
 import type { SiteSettings } from "@/lib/types";
-import { buildWhatsAppUrl } from "@/lib/sanitize";
+import { buildTikTokUrl, buildWhatsAppUrl } from "@/lib/sanitize";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 interface HeroSectionProps {
@@ -11,25 +11,22 @@ interface HeroSectionProps {
   previewMode?: boolean;
 }
 
-const DEFAULT_HERO_BG = "/images/hero-showroom.jpg";
+const DEFAULT_HERO_BG = "/images/micheals-hero-showroom.jpg";
+const LEGACY_HEROES = new Set(["/images/hero-showroom.svg", "/images/hero-showroom.jpg"]);
 
 export function HeroSection({ settings, previewMode = false }: HeroSectionProps) {
-  const resolvedInitial =
-    settings.hero_bg_url?.trim() && settings.hero_bg_url !== "/images/hero-showroom.svg"
-      ? settings.hero_bg_url.trim()
-      : DEFAULT_HERO_BG;
+  const resolveHeroUrl = (url?: string | null) => {
+    const trimmed = typeof url === "string" ? url.trim() : "";
+    return trimmed && !LEGACY_HEROES.has(trimmed) ? trimmed : DEFAULT_HERO_BG;
+  };
 
-  const [bgSrc, setBgSrc] = useState(resolvedInitial);
+  const [bgSrc, setBgSrc] = useState(resolveHeroUrl(settings?.hero_bg_url));
   const [bgFailed, setBgFailed] = useState(false);
 
   useEffect(() => {
-    const next =
-      settings.hero_bg_url?.trim() && settings.hero_bg_url !== "/images/hero-showroom.svg"
-        ? settings.hero_bg_url.trim()
-        : DEFAULT_HERO_BG;
-    setBgSrc(next);
+    setBgSrc(resolveHeroUrl(settings?.hero_bg_url));
     setBgFailed(false);
-  }, [settings.hero_bg_url]);
+  }, [settings?.hero_bg_url]);
 
   const handleBgError = () => {
     if (bgSrc !== DEFAULT_HERO_BG) {
@@ -40,9 +37,11 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
   };
 
   const whatsappHref = buildWhatsAppUrl(
-    settings.whatsapp_number,
-    `Hello ${settings.dealership_name}, I'm interested in browsing your vehicles and financing options.`
+    settings?.whatsapp_number,
+    `Hello ${settings?.dealership_name || "MICHEAL'S AUTO SALES"}, I'm interested in browsing your vehicles and financing options.`
   );
+  const tiktokHref = buildTikTokUrl(settings?.social_handle);
+  const socialHandle = settings?.social_handle?.trim() || "@micheals.auto.sal4";
 
   const badgeParts: string[] = [];
   if (settings?.claim_verified_business_visible && settings?.claim_verified_business_text?.trim()) {
@@ -82,27 +81,27 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
   return (
     <section
       id={previewMode ? undefined : "home"}
-      className={`relative overflow-hidden bg-[#090D16] ${
-        previewMode ? "rounded-2xl border border-white/10" : ""
+      className={`relative overflow-hidden bg-[#0B1014] ${
+        previewMode ? "rounded-2xl border border-[#1E293B]" : ""
       }`}
     >
-      {/* Background Glass-Showroom Image */}
+      {/* Illuminated Modern Showroom Background */}
       <div className="absolute inset-0 z-0">
         {!bgFailed ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={bgSrc}
-            alt="Andrew Prime Group Luxury Showroom"
+            alt="Micheal's Auto Sales Illuminated Dealership Showroom"
             className="h-full w-full object-cover object-right"
             onError={handleBgError}
           />
         ) : (
-          <div className="h-full w-full bg-gradient-to-br from-[#090D16] via-[#111C33] to-[#1E293B]" />
+          <div className="h-full w-full bg-gradient-to-br from-[#0B1014] via-[#121920] to-[#064E3B]/40" />
         )}
 
-        {/* Dark Left Gradient Overlay for razor-sharp headline readability while showroom shines on right */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#090D16] via-[#090D16]/75 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-transparent to-[#090D16]/35" />
+        {/* Smooth Dark Charcoal-Slate Left Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B1014] via-[#0B1014]/75 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B1014] via-transparent to-[#0B1014]/35" />
       </div>
 
       {/* Hero Content */}
@@ -112,18 +111,18 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
         }`}
       >
         <div className="max-w-2xl">
-          {/* Verified Business Badge */}
+          {/* Warm Metallic Gold Pill Badge */}
           {badgeParts.length > 0 && (
-            <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#EF4444]/40 bg-[#450A0A]/75 px-3.5 py-1.5 backdrop-blur-sm">
-              <Star className="h-3 w-3 shrink-0 fill-[#EF4444] text-[#EF4444]" />
-              <span className="truncate text-[10px] font-bold tracking-[0.14em] text-slate-100 sm:text-xs">
+            <div className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-[#D97706]/60 bg-[#78350F]/35 px-3.5 py-1.5 backdrop-blur-sm">
+              <Star className="h-3 w-3 shrink-0 fill-[#F59E0B] text-[#F59E0B]" />
+              <span className="truncate text-[10px] font-bold tracking-[0.14em] text-[#FDE68A] sm:text-xs">
                 {badgeParts.join(" • ")}
               </span>
-              <Star className="h-3 w-3 shrink-0 fill-[#EF4444] text-[#EF4444]" />
+              <Star className="h-3 w-3 shrink-0 fill-[#F59E0B] text-[#F59E0B]" />
             </div>
           )}
 
-          {/* Stacked Bold Headline */}
+          {/* Stacked Bold Headline with Emerald Accent */}
           <h1
             className={`font-extrabold uppercase tracking-tight text-white ${
               previewMode
@@ -135,20 +134,20 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
             <span className="block">{settings.hero_headline_line2}</span>
             <span className="block">
               {settings.hero_headline_line3_prefix}{" "}
-              <span className="text-[#EF4444]">{settings.hero_headline_accent}</span>
+              <span className="text-[#10B981]">{settings.hero_headline_accent}</span>
             </span>
           </h1>
 
-          {/* Subtitle */}
+          {/* Subheadline */}
           {subtitleText && (
-            <p className="mt-4 max-w-xl text-xs font-semibold uppercase tracking-[0.08em] text-slate-200 sm:text-sm md:text-[15px]">
+            <p className="mt-4 max-w-xl text-xs font-semibold uppercase tracking-[0.08em] text-[#CBD5E1] sm:text-sm md:text-[15px]">
               {subtitleText}
             </p>
           )}
 
-          {/* Emerald Checkmark Claims */}
+          {/* Three Emerald Checkmarks */}
           {checkClaims.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-200 sm:text-sm">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[#CBD5E1] sm:text-sm">
               {checkClaims.map((claim, idx) => (
                 <div key={idx} className="flex items-center gap-1.5">
                   <Check className="h-4 w-4 shrink-0 text-[#10B981]" strokeWidth={3} />
@@ -158,22 +157,30 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
             </div>
           )}
 
-          {/* Contact Tagline Line */}
-          {(settings?.hero_tagline_line || "").trim() && (
-            <p className="mt-4 text-xs font-medium tracking-wide text-slate-400">
-              {settings.hero_tagline_line}
-              {settings?.claim_warranty_visible && settings?.claim_warranty_text?.trim()
-                ? ` • ${settings.claim_warranty_text}`
-                : ""}
-            </p>
-          )}
+          {/* Contact & TikTok Line */}
+          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium tracking-wide text-[#CBD5E1]/80">
+            <span>
+              {(settings?.hero_tagline_line || "").trim() ||
+                `WhatsApp / Text: ${settings.phone_display}`}
+            </span>
+            <span aria-hidden="true">&bull;</span>
+            <a
+              href={previewMode ? undefined : tiktokHref}
+              target={previewMode ? undefined : "_blank"}
+              rel={previewMode ? undefined : "noopener noreferrer"}
+              onClick={previewMode ? (e) => e.preventDefault() : undefined}
+              className="font-semibold text-[#10B981] transition-colors hover:text-[#34D399] hover:underline"
+            >
+              TikTok: {socialHandle}
+            </a>
+          </p>
 
-          {/* Primary CTA Buttons */}
+          {/* Dual CTA Buttons */}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
               href={previewMode ? undefined : "#inventory"}
               onClick={previewMode ? (e) => e.preventDefault() : undefined}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#DC2626] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-950/50 transition-all hover:bg-[#EF4444] active:scale-[0.99]"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/60 transition-all hover:bg-[#047857] active:scale-[0.99]"
             >
               <span>Browse Current Inventory</span>
               <ArrowRight className="h-4 w-4" />
@@ -184,7 +191,7 @@ export function HeroSection({ settings, previewMode = false }: HeroSectionProps)
               target={previewMode ? undefined : "_blank"}
               rel={previewMode ? undefined : "noopener noreferrer"}
               onClick={previewMode ? (e) => e.preventDefault() : undefined}
-              className="inline-flex items-center justify-center gap-2.5 rounded-lg border border-white/20 bg-[#111827]/85 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all hover:border-[#10B981]/60 hover:bg-[#162033]"
+              className="inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#10B981]/40 bg-[#121920]/85 px-5 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all hover:border-[#10B981] hover:bg-[#162029]"
             >
               <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
               <span>WhatsApp: {settings.phone_display}</span>

@@ -8,7 +8,7 @@ interface BrandLogoProps {
   size?: "sm" | "md" | "lg";
 }
 
-const DEFAULT_LOGO = "/images/andrew-logo.png";
+const DEFAULT_LOGO = "/images/micheals-logo.svg";
 
 export function BrandLogo({ logoUrl, dealershipName, size = "md" }: BrandLogoProps) {
   const initialSrc = logoUrl?.trim() ? logoUrl.trim() : DEFAULT_LOGO;
@@ -37,37 +37,34 @@ export function BrandLogo({ logoUrl, dealershipName, size = "md" }: BrandLogoPro
 
   if (!fallbackExhausted) {
     return (
-      <div
-        className={`${dims} relative shrink-0 overflow-hidden rounded-full bg-[#090D16] shadow-lg`}
-      >
+      <div className={`${dims} relative shrink-0 overflow-hidden`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={currentSrc}
           alt={`${dealershipName} Logo`}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain drop-shadow-[0_2px_8px_rgba(245,158,11,0.22)]"
           onError={handleError}
         />
       </div>
     );
   }
 
-  // Sleek circular luxury emblem fallback if even the bundled logo is missing
+  // Inline metallic gold & deep emerald shield fallback
   return (
     <div
-      className={`${dims} relative flex shrink-0 items-center justify-center rounded-full border-2 border-[#DC2626]/80 bg-gradient-to-br from-[#1E293B] via-[#0F172A] to-[#090D16] shadow-lg ring-1 ring-white/15`}
+      className={`${dims} relative flex shrink-0 items-center justify-center rounded-xl border border-[#D97706]/70 bg-gradient-to-br from-[#065F46] via-[#064E3B] to-[#0B1014] shadow-lg`}
       aria-label={`${dealershipName} Emblem`}
     >
       <svg viewBox="0 0 48 48" className="h-7 w-7" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="20" stroke="#94A3B8" strokeWidth="1" strokeOpacity="0.45" />
         <path
-          d="M11 27C13 22 18 19 24 19C30 19 35 22 37 27H11Z"
+          d="M9 29C11 23 16 20 24 20C32 20 37 23 39 29H9Z"
           stroke="#F8FAFC"
-          strokeWidth="1.8"
+          strokeWidth="2"
           strokeLinejoin="round"
         />
-        <path d="M16 22L20 17H28L32 22" stroke="#EF4444" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="16.5" cy="28" r="2.5" fill="#DC2626" />
-        <circle cx="31.5" cy="28" r="2.5" fill="#DC2626" />
+        <path d="M15 23L19 18H29L33 23" stroke="#F59E0B" strokeWidth="1.8" strokeLinecap="round" />
+        <circle cx="15.5" cy="30" r="2.8" fill="#10B981" />
+        <circle cx="32.5" cy="30" r="2.8" fill="#10B981" />
       </svg>
     </div>
   );

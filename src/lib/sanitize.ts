@@ -79,7 +79,7 @@ export function formatCurrency(amount: number | null | undefined): string {
 }
 
 export function buildWhatsAppUrl(whatsappNumber: string | null | undefined, message?: string): string {
-  const digits = extractDigits(whatsappNumber) || "14695766154";
+  const digits = extractDigits(whatsappNumber) || "13322707352";
   if (!message) {
     return `https://wa.me/${digits}`;
   }
@@ -88,7 +88,20 @@ export function buildWhatsAppUrl(whatsappNumber: string | null | undefined, mess
 
 export function buildTelHref(phoneTel: string | null | undefined): string {
   const cleaned = typeof phoneTel === "string" ? phoneTel.replace(/[^0-9+]/g, "") : "";
-  return `tel:${cleaned || "+14695766154"}`;
+  return `tel:${cleaned || "+13322707352"}`;
+}
+
+export function buildSmsHref(phoneTel: string | null | undefined): string {
+  const cleaned = typeof phoneTel === "string" ? phoneTel.replace(/[^0-9+]/g, "") : "";
+  return `sms:${cleaned || "+13322707352"}`;
+}
+
+export function buildTikTokUrl(socialHandle: string | null | undefined): string {
+  const cleaned =
+    typeof socialHandle === "string"
+      ? socialHandle.trim().replace(/^@+/, "")
+      : "";
+  return `https://www.tiktok.com/@${cleaned || "micheals.auto.sal4"}`;
 }
 
 export function buildVehicleWhatsAppMessage(vehicle: Vehicle, settings: SiteSettings): string {
@@ -96,10 +109,11 @@ export function buildVehicleWhatsAppMessage(vehicle: Vehicle, settings: SiteSett
     typeof vehicle.monthly_payment === "number" && vehicle.monthly_payment > 0
       ? ` (${formatCurrency(vehicle.monthly_payment)}/mo)`
       : "";
-  const dealerName = settings?.dealership_name || "ANDREW PRIME GROUP";
-  const carYear = vehicle?.year ? `${vehicle.year} ` : "";
+  const dealerName = settings?.dealership_name || "MICHEAL'S AUTO SALES";
   const carName = vehicle?.name || "vehicle";
-  return `Hello ${dealerName}, I'm interested in the ${carYear}${carName} listed at ${formatCurrency(vehicle?.full_price)} with ${formatCurrency(vehicle?.down_payment)} down${monthlyPart}. Is it available for pickup or delivery?`;
+  const hasYearInName = vehicle?.year && carName.includes(String(vehicle.year));
+  const carTitle = hasYearInName || !vehicle?.year ? carName : `${vehicle.year} ${carName}`;
+  return `Hello ${dealerName}, I'm interested in the ${carTitle} listed at ${formatCurrency(vehicle?.full_price)} with ${formatCurrency(vehicle?.down_payment)} down${monthlyPart}. Is it available for pickup?`;
 }
 
 // =============================================================================
@@ -230,9 +244,9 @@ export const siteSettingsInputSchema = z.object({
   phone_display: z.string().transform((v) => sanitizePhone(v, 40)),
   phone_tel: z.string().transform((v) => {
     const cleaned = v.replace(/[^0-9+]/g, "").slice(0, 25);
-    return cleaned || "+14695766154";
+    return cleaned || "+13322707352";
   }),
-  whatsapp_number: z.string().transform((v) => extractDigits(v).slice(0, 20) || "14695766154"),
+  whatsapp_number: z.string().transform((v) => extractDigits(v).slice(0, 20) || "13322707352"),
   email: z
     .string()
     .transform((v) => sanitizeText(v, 160).toLowerCase())
@@ -240,10 +254,10 @@ export const siteSettingsInputSchema = z.object({
   social_handle: z.string().transform((v) => sanitizeText(v, 80)),
   logo_url: z
     .string()
-    .transform((v) => sanitizeImageUrl(v) || "/images/andrew-logo.png"),
+    .transform((v) => sanitizeImageUrl(v) || "/images/micheals-logo.svg"),
   hero_bg_url: z
     .string()
-    .transform((v) => sanitizeImageUrl(v) || "/images/hero-showroom.jpg"),
+    .transform((v) => sanitizeImageUrl(v) || "/images/micheals-hero-showroom.jpg"),
 
   hero_headline_line1: z.string().transform((v) => sanitizeText(v, 80)),
   hero_headline_line2: z.string().transform((v) => sanitizeText(v, 80)),

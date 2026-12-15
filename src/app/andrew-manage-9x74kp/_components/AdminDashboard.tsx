@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildTelHref, buildWhatsAppUrl, formatCurrency } from "@/lib/sanitize";
+import { buildSmsHref, buildWhatsAppUrl, formatCurrency } from "@/lib/sanitize";
 import type {
   Lead,
   LeadStatus,
@@ -188,7 +188,7 @@ export function AdminDashboard({
       const res = await restoreSampleVehiclesAction();
       if (res.ok && res.data) {
         setVehicles(res.data);
-        setStatusMessage("Restored all 8 default showcase vehicles.");
+        setStatusMessage("Restored all 4 default showcase vehicles.");
       } else {
         setStatusMessage(res.error || "Could not restore sample vehicles.");
       }
@@ -228,9 +228,9 @@ export function AdminDashboard({
   };
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-slate-100">
+    <div className="min-h-screen bg-[#0B1014] text-[#CBD5E1]">
       {/* Top Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B101B]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#1E293B] bg-[#0B1014]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandLogo
@@ -310,7 +310,7 @@ export function AdminDashboard({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Featured
             </span>
-            <div className="mt-1 text-2xl font-extrabold text-[#EF4444]">
+            <div className="mt-1 text-2xl font-extrabold text-[#10B981]">
               {vehicles.filter((v) => v.is_featured).length}
             </div>
           </div>
@@ -335,8 +335,8 @@ export function AdminDashboard({
             onClick={() => setActiveTab("inventory")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "inventory"
-                ? "bg-[#DC2626] text-white"
-                : "bg-[#111827] text-slate-300 hover:bg-[#1B2434] hover:text-white"
+                ? "bg-[#059669] text-white"
+                : "bg-[#121920] text-[#CBD5E1] hover:bg-[#18222C] hover:text-white"
             }`}
           >
             <Car className="h-4 w-4" />
@@ -348,8 +348,8 @@ export function AdminDashboard({
             onClick={() => setActiveTab("leads")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "leads"
-                ? "bg-[#DC2626] text-white"
-                : "bg-[#111827] text-slate-300 hover:bg-[#1B2434] hover:text-white"
+                ? "bg-[#059669] text-white"
+                : "bg-[#121920] text-[#CBD5E1] hover:bg-[#18222C] hover:text-white"
             }`}
           >
             <Inbox className="h-4 w-4" />
@@ -366,8 +366,8 @@ export function AdminDashboard({
             onClick={() => setActiveTab("settings")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "settings"
-                ? "bg-[#DC2626] text-white"
-                : "bg-[#111827] text-slate-300 hover:bg-[#1B2434] hover:text-white"
+                ? "bg-[#059669] text-white"
+                : "bg-[#121920] text-[#CBD5E1] hover:bg-[#18222C] hover:text-white"
             }`}
           >
             <Settings className="h-4 w-4" />
@@ -399,7 +399,7 @@ export function AdminDashboard({
                   setEditingVehicle(null);
                   setEditorOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#DC2626] px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#EF4444]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#047857]"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Vehicle</span>
@@ -418,7 +418,7 @@ export function AdminDashboard({
                       setEditingVehicle(null);
                       setEditorOpen(true);
                     }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#DC2626] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#EF4444]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#047857]"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Add Your First Vehicle</span>
@@ -427,10 +427,10 @@ export function AdminDashboard({
                     type="button"
                     disabled={isPending}
                     onClick={handleRestoreSamples}
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-[#090D16] px-5 py-2.5 text-sm font-bold text-slate-200 hover:border-white/30 hover:text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#1E293B] bg-[#0B1014] px-5 py-2.5 text-sm font-bold text-slate-200 hover:border-[#10B981]/50 hover:text-white disabled:opacity-50"
                   >
                     <Car className="h-4 w-4" />
-                    <span>Restore 8 Showcase Vehicles</span>
+                    <span>Restore Showcase Vehicles</span>
                   </button>
                 </div>
               </div>
@@ -471,7 +471,7 @@ export function AdminDashboard({
                             </span>
                           )}
                           {v.is_featured && (
-                            <span className="rounded bg-[#DC2626]/20 px-2 py-0.5 text-[10px] font-bold uppercase text-[#EF4444]">
+                            <span className="rounded bg-[#059669]/25 px-2 py-0.5 text-[10px] font-bold uppercase text-[#10B981]">
                               Featured
                             </span>
                           )}
@@ -481,7 +481,7 @@ export function AdminDashboard({
                         </p>
                         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-slate-200">
                           <span>Full: {formatCurrency(v.full_price)}</span>
-                          <span className="text-[#EF4444]">
+                          <span className="text-[#10B981]">
                             Down: {formatCurrency(v.down_payment)}
                           </span>
                           {v.monthly_payment ? (
@@ -615,7 +615,7 @@ export function AdminDashboard({
                     lead.phone,
                     `Hello ${displayName}, this is ${settings.dealership_name} following up on your ${displayVehicle ? `inquiry for the ${displayVehicle}` : "pre-approval request"}.`
                   );
-                  const telHref = buildTelHref(lead.phone);
+                  const smsHref = buildSmsHref(lead.phone);
 
                   return (
                     <div
@@ -694,11 +694,11 @@ export function AdminDashboard({
                           </a>
 
                           <a
-                            href={telHref}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#DC2626] px-3 text-xs font-bold text-white hover:bg-[#EF4444]"
+                            href={smsHref}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#059669] px-3 text-xs font-bold text-white hover:bg-[#047857]"
                           >
                             <Phone className="h-3.5 w-3.5" />
-                            <span>Call</span>
+                            <span>Text Us</span>
                           </a>
 
                           <button
