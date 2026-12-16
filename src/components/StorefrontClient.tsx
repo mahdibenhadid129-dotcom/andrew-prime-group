@@ -4,16 +4,16 @@ import { useMemo, useState } from "react";
 import {
   Award,
   CheckCircle2,
-  Clock,
-  ExternalLink,
-  MessageSquare,
+  Mail,
+  Phone,
   ShieldCheck,
   Sparkles,
   Star,
   Truck,
+  Wrench,
 } from "lucide-react";
 import type { SiteSettings, Testimonial, Vehicle } from "@/lib/types";
-import { buildSmsHref, buildTikTokUrl, buildWhatsAppUrl } from "@/lib/sanitize";
+import { buildTelHref, buildWhatsAppUrl } from "@/lib/sanitize";
 import { BrandLogo } from "./BrandLogo";
 import { Header } from "./Header";
 import { HeroSection } from "./HeroSection";
@@ -27,6 +27,28 @@ interface StorefrontClientProps {
   settings: SiteSettings;
   vehicles: Vehicle[];
   testimonials: Testimonial[];
+}
+
+function matchesYearFilter(vehicleYear: number, rawInput: string): boolean {
+  const trimmed = rawInput.trim();
+  if (!trimmed) return true;
+
+  // Support range like "1955 - 1979" or "1965-1970"
+  const rangeMatch = trimmed.match(/^(\d{4})\s*[-–]\s*(\d{4})$/);
+  if (rangeMatch) {
+    const start = Number(rangeMatch[1]);
+    const end = Number(rangeMatch[2]);
+    const low = Math.min(start, end);
+    const high = Math.max(start, end);
+    return vehicleYear >= low && vehicleYear <= high;
+  }
+
+  // Support exact 4-digit year or partial year prefix
+  const exactNum = Number(trimmed);
+  if (Number.isFinite(exactNum) && trimmed.length === 4) {
+    return vehicleYear === exactNum;
+  }
+  return String(vehicleYear).includes(trimmed);
 }
 
 export function StorefrontClient({
@@ -50,11 +72,10 @@ export function StorefrontClient({
     filters.maxPrice.trim() || filters.query.trim() || filters.year.trim()
   );
 
-  // Real working filter logic across full inventory
+  // Real working filter logic across full classic inventory
   const filteredVehicles = useMemo(() => {
     const maxPriceVal = filters.maxPrice.trim() ? Number(filters.maxPrice) : null;
     const queryVal = filters.query.trim().toLowerCase();
-    const yearVal = filters.year.trim() ? Number(filters.year) : null;
 
     return safeVehicles.filter((v) => {
       if (maxPriceVal !== null && Number.isFinite(maxPriceVal) && maxPriceVal > 0) {
@@ -62,11 +83,11 @@ export function StorefrontClient({
       }
       if (queryVal) {
         const haystack =
-          `${v.name || ""} ${v.make || ""} ${v.model || ""} ${v.specs_line || ""}`.toLowerCase();
+          `${v.name || ""} ${v.make || ""} ${v.model || ""} ${v.specs_line || ""} ${v.engine || ""}`.toLowerCase();
         if (!haystack.includes(queryVal)) return false;
       }
-      if (yearVal !== null && Number.isFinite(yearVal) && yearVal > 0) {
-        if (v.year !== yearVal) return false;
+      if (filters.year.trim()) {
+        if (!matchesYearFilter(v.year, filters.year)) return false;
       }
       return true;
     });
@@ -82,7 +103,7 @@ export function StorefrontClient({
     return safeVehicles.filter((v) => !featuredIds.has(v.id));
   }, [safeVehicles, featuredVehicles]);
 
-  // Special Deals: Lowest-down-payment available vehicles
+  // Special Deals: Lowest-down-payment available classics
   const specialDeals = useMemo(() => {
     return [...safeVehicles]
       .filter((v) => v.status !== "sold")
@@ -107,41 +128,42 @@ export function StorefrontClient({
 
   const whatsappHref = buildWhatsAppUrl(
     settings.whatsapp_number,
-    `Hello ${settings.dealership_name}, I'd like to speak with your team about purchasing a vehicle.`
+    `Hello ${settings.dealership_name}, I'd like details on your collector classics and financing options.`
   );
-  const smsHref = buildSmsHref(settings.phone_tel);
-  const tiktokHref = buildTikTokUrl(settings.social_handle);
-  const socialHandle = settings.social_handle?.trim() || "@micheals.auto.sal4";
+  const telHref = buildTelHref(settings.phone_tel);
+  const emailAddress = settings.email?.trim() || "carlosclassicmotors@gmail.com";
+  const emailHref = `mailto:${emailAddress}`;
+  const socialHandle = settings.social_handle?.trim() || "@carlosclassicmotors";
 
   const trustPillars = [
     {
+      icon: Wrench,
+      title: "Certified Restorations",
+      description:
+        "Every muscle car and vintage legend is vetted for body integrity, matching-era V8 performance, chrome trim, and showroom-grade presentation.",
+    },
+    {
       icon: ShieldCheck,
-      title: "Clean Title & Inspected",
+      title: "Verified Provenance",
       description:
-        "Every pre-owned sedan and pickup truck is handpicked and thoroughly checked so it is ready to drive home with confidence.",
-    },
-    {
-      icon: Award,
-      title: "Limited Budget Friendly",
-      description:
-        "Honest, straightforward pricing with low down payments starting at $300 and zero surprise fees.",
-    },
-    {
-      icon: Clock,
-      title: "Fast & Easy Approval",
-      description:
-        "Simple, transparent financing designed for everyday drivers — get approved quickly and pick up the same day.",
+        "Clean titles, transparent mechanical walkarounds, and cold-start videos provided directly over WhatsApp before you commit.",
     },
     {
       icon: Truck,
-      title: "Ready for Immediate Pickup",
+      title: "Nationwide Enclosed Delivery",
       description:
-        "Quality sedans, heavy-duty pickups, and reliable daily drivers kept lot-ready for immediate pickup.",
+        "White-glove, fully insured enclosed carrier transport from our gallery floor straight to your garage anywhere in the United States.",
+    },
+    {
+      icon: Award,
+      title: "Collector Financing Available",
+      description:
+        "Flexible down payments starting from $1,500 and tailored classic installment plans built for enthusiasts and serious collectors.",
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B1014] text-[#CBD5E1]">
+    <div className="min-h-screen bg-[#0A0B0D] text-[#CBD5E1]">
       {/* Header */}
       <Header settings={settings} hasTestimonials={hasTestimonials} />
 
@@ -149,7 +171,7 @@ export function StorefrontClient({
         {/* Hero */}
         <HeroSection settings={settings} />
 
-        {/* Floating 3-Column Search Bar */}
+        {/* Floating 3-Column Classic Search Bar */}
         <SearchBar
           filters={filters}
           onChange={setFilters}
@@ -159,30 +181,32 @@ export function StorefrontClient({
           matchCount={filteredVehicles.length}
         />
 
-        {/* FEATURED DEALS & FULL INVENTORY */}
+        {/* COLLECTOR CLASSICS — READY FOR DELIVERY */}
         <section id="inventory" className="scroll-mt-24 py-14 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            {/* Section Header matching Micheal's Auto Sales mockup */}
+            {/* Section Header matching Carlos Classic Motors mockup */}
             <div className="mx-auto max-w-3xl text-center">
-              <h2 className="text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
+              <h2 className="text-2xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
                 {hasActiveFilters ? (
                   <>
                     SEARCH RESULTS —{" "}
-                    <span className="text-[#10B981]">
+                    <span className="text-[#B91C1C]">
                       {filteredVehicles.length} FOUND
                     </span>
                   </>
                 ) : (
-                  <>
-                    FEATURED DEALS — READY TO DRIVE{" "}
-                    <span className="text-[#10B981]">TODAY</span>
-                  </>
+                  <>COLLECTOR CLASSICS — READY FOR DELIVERY</>
                 )}
               </h2>
-              <p className="mt-2.5 text-sm text-[#CBD5E1]/80 sm:text-base">
+              {!hasActiveFilters && (
+                <p className="mt-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#B91C1C] sm:text-sm">
+                  AMERICAN MUSCLE &amp; VINTAGE LEGENDS
+                </p>
+              )}
+              <p className="mt-2 text-sm text-[#94A3B8] sm:text-base">
                 {hasActiveFilters
-                  ? "Filtered from our inspected inventory based on your price, make/model, and year criteria."
-                  : "Handpicked quality vehicles for a limited budget with low down payments"}
+                  ? "Filtered from our collector gallery based on your price, make/model, and classic year criteria."
+                  : "Handpicked, fully inspected historical classics ready for immediate delivery nationwide"}
               </p>
             </div>
 
@@ -199,27 +223,27 @@ export function StorefrontClient({
                   ))}
                 </div>
               ) : (
-                <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-[#1E293B] bg-[#121920] p-8 text-center">
-                  <h3 className="text-lg font-bold text-white">No exact matches found</h3>
-                  <p className="mt-2 text-sm text-[#CBD5E1]/80">
-                    Try adjusting your maximum price, make/model, or year — or message us directly on
-                    WhatsApp and we&apos;ll help match you with the right vehicle.
+                <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-[#272B33] bg-[#121418] p-8 text-center">
+                  <h3 className="text-lg font-bold text-[#F8FAFC]">No exact matches found</h3>
+                  <p className="mt-2 text-sm text-[#94A3B8]">
+                    Try adjusting your maximum price, make/model, or classic year range — or message
+                    Carlos directly on WhatsApp and we&apos;ll help source your dream build.
                   </p>
                   <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#047857]"
+                      className="rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#991B1B]"
                     >
-                      Show All Inventory
+                      Show All Classics
                     </button>
                     <a
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#10B981]/50 bg-[#10B981]/15 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#10B981]/25"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#16A34A] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#15803D]"
                     >
-                      <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
+                      <WhatsAppIcon className="h-4 w-4" />
                       <span>Ask on WhatsApp</span>
                     </a>
                   </div>
@@ -227,7 +251,7 @@ export function StorefrontClient({
               )
             ) : (
               <>
-                {/* Featured 4-column grid */}
+                {/* Featured 4-column collector grid */}
                 <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                   {featuredVehicles.map((vehicle) => (
                     <VehicleCard
@@ -241,18 +265,18 @@ export function StorefrontClient({
 
                 {/* Full Inventory Continuation */}
                 {remainingVehicles.length > 0 && (
-                  <div className="mt-14 border-t border-[#1E293B] pt-12">
+                  <div className="mt-14 border-t border-[#272B33] pt-12">
                     <div className="mb-8 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
                       <div>
-                        <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#10B981]">
-                          Complete Lot Selection
+                        <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B91C1C]">
+                          Extended Gallery Collection
                         </span>
-                        <h3 className="mt-1 text-xl font-extrabold uppercase tracking-tight text-white sm:text-2xl">
-                          More Affordable Vehicles Available
+                        <h3 className="mt-1 text-xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-2xl">
+                          More Collector Classics Available
                         </h3>
                       </div>
-                      <span className="text-xs font-semibold text-slate-400">
-                        {safeVehicles.length} total vehicles in inventory
+                      <span className="text-xs font-semibold text-[#94A3B8]">
+                        {safeVehicles.length} total classics in gallery
                       </span>
                     </div>
 
@@ -273,24 +297,24 @@ export function StorefrontClient({
           </div>
         </section>
 
-        {/* SPECIAL DEALS — Lowest Down Payment Picks */}
+        {/* SPECIAL DEALS — Collector Highlights */}
         {specialDeals.length > 0 && (
           <section
             id="special-deals"
-            className="scroll-mt-24 border-y border-[#1E293B] bg-[#0E151B] py-14 sm:py-16 lg:py-20"
+            className="scroll-mt-24 border-y border-[#272B33] bg-[#0F1115] py-14 sm:py-16 lg:py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-3xl text-center">
-                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#D97706]/50 bg-[#78350F]/30 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FDE68A]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#F59E0B]" />
-                  <span>Lowest Down Payment Picks</span>
+                <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#B91C1C]/45 bg-[#2A1215]/75 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#E2E8F0]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#DC2626]" />
+                  <span>Featured Collector Terms</span>
                 </div>
-                <h2 className="text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  SPECIAL <span className="text-[#10B981]">DEALS</span>
+                <h2 className="text-2xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                  SPECIAL <span className="text-[#B91C1C]">DEALS</span>
                 </h2>
-                <p className="mt-2.5 text-sm text-[#CBD5E1]/80 sm:text-base">
-                  Drive home sooner with our lowest down-payment vehicles — clean titles and ready
-                  for immediate pickup.
+                <p className="mt-2.5 text-sm text-[#94A3B8] sm:text-base">
+                  Iconic restored muscle cars with accessible collector down payments and nationwide
+                  enclosed shipping.
                 </p>
               </div>
 
@@ -308,83 +332,85 @@ export function StorefrontClient({
           </section>
         )}
 
-        {/* FINANCING / EASY APPROVAL */}
+        {/* FINANCING — Classic & Collector Financing */}
         <section id="financing" className="scroll-mt-24 py-14 sm:py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 items-start gap-8 rounded-3xl border border-[#1E293B] bg-gradient-to-br from-[#121920] via-[#0E161C] to-[#0B1014] p-6 shadow-2xl sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-12">
+            <div className="grid grid-cols-1 items-start gap-8 rounded-3xl border border-[#272B33] bg-gradient-to-br from-[#181B20] via-[#121418] to-[#0A0B0D] p-6 shadow-2xl sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-12">
               <div className="lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D97706]/50 bg-[#78350F]/30 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FDE68A]">
-                  Limited Budget Friendly
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B91C1C]/45 bg-[#2A1215]/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#E2E8F0]">
+                  Collector Financing Available
                 </span>
-                <h2 className="mt-4 text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  EASY FINANCING{" "}
-                  <span className="block text-[#10B981]">GET APPROVED TODAY</span>
+                <h2 className="mt-4 text-2xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                  CLASSIC CAR FINANCING{" "}
+                  <span className="block text-[#B91C1C]">DRIVE HISTORY TODAY</span>
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1] sm:text-base">
-                  Complete our quick pre-approval form in under 60 seconds. Fast, transparent terms
-                  built for real budgets so you can drive home without the hassle.
+                  Reserve your classic muscle car with straightforward down payments and tailored
+                  installment options. Submit your details and Carlos will walk you through every
+                  step personally.
                 </p>
 
-                <ul className="mt-6 space-y-3 text-sm text-slate-200">
+                <ul className="mt-6 space-y-3 text-sm text-[#E2E8F0]">
                   {settings.claim_down_payments_visible && settings.claim_down_payments_text && (
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#DC2626]" />
                       <span>{settings.claim_down_payments_text}</span>
                     </li>
                   )}
-                  {settings.claim_easy_approval_visible && settings.claim_easy_approval_text && (
+                  {settings.claim_fast_deals_visible && settings.claim_fast_deals_text && (
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
-                      <span>{settings.claim_easy_approval_text}</span>
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                      <span>{settings.claim_fast_deals_text}</span>
                     </li>
                   )}
                   {settings.claim_immediate_pickup_visible &&
                     settings.claim_immediate_pickup_text && (
                       <li className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#DC2626]" />
                         <span>{settings.claim_immediate_pickup_text}</span>
                       </li>
                     )}
-                  {settings.claim_warranty_visible && settings.claim_warranty_text && (
+                  {settings.claim_easy_approval_visible && settings.claim_easy_approval_text && (
                     <li className="flex items-center gap-2.5">
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#10B981]" />
-                      <span>{settings.claim_warranty_text}</span>
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#DC2626]" />
+                      <span>{settings.claim_easy_approval_text}</span>
                     </li>
                   )}
                 </ul>
 
-                <p className="mt-6 text-[11px] leading-relaxed text-slate-400">
+                <p className="mt-6 text-[11px] leading-relaxed text-[#94A3B8]">
                   {settings.disclaimer_text}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-[#1E293B] bg-[#0B1014]/90 p-5 sm:p-6 lg:col-span-7">
+              <div className="rounded-2xl border border-[#272B33] bg-[#0A0B0D]/90 p-5 sm:p-6 lg:col-span-7">
                 <LeadForm
                   settings={settings}
                   source="financing"
-                  submitLabel="Get Pre-Approved Now"
+                  submitLabel="Apply for Collector Financing"
                 />
               </div>
             </div>
           </div>
         </section>
 
-        {/* TESTIMONIALS — Shown only when real owner-added testimonials exist */}
+        {/* TESTIMONIALS — Shown only when owner publishes real collector reviews */}
         {hasTestimonials && (
           <section
             id="testimonials"
-            className="scroll-mt-24 border-t border-[#1E293B] bg-[#0E151B] py-14 sm:py-16 lg:py-20"
+            className="scroll-mt-24 border-t border-[#272B33] bg-[#0F1115] py-14 sm:py-16 lg:py-20"
           >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
               <div className="mx-auto max-w-3xl text-center">
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#10B981]">
-                  Verified Drivers
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B91C1C]">
+                  Verified Collectors
                 </span>
-                <h2 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  CUSTOMER <span className="text-[#10B981]">TESTIMONIALS</span>
+                <h2 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                  COLLECTOR <span className="text-[#B91C1C]">TESTIMONIALS</span>
                 </h2>
-                <p className="mt-2.5 text-sm text-[#CBD5E1]/80 sm:text-base">
-                  Real experiences shared by drivers who chose {settings.dealership_name}.
+                <p className="mt-2.5 text-sm text-[#94A3B8] sm:text-base">
+                  Real stories from enthusiasts who brought home a legend from{" "}
+                  {settings.dealership_name}.
                 </p>
               </div>
 
@@ -394,11 +420,11 @@ export function StorefrontClient({
                   return (
                     <blockquote
                       key={t.id}
-                      className="flex h-full flex-col rounded-2xl border border-[#1E293B] bg-[#121920] p-6 shadow-lg"
+                      className="flex h-full flex-col rounded-2xl border border-[#272B33] bg-[#121418] p-6 shadow-lg"
                     >
-                      <div className="flex items-center gap-1 text-[#F59E0B]">
+                      <div className="flex items-center gap-1 text-amber-400">
                         {Array.from({ length: stars }).map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-[#F59E0B]" />
+                          <Star key={i} className="h-4 w-4 fill-amber-400" />
                         ))}
                       </div>
 
@@ -406,10 +432,10 @@ export function StorefrontClient({
                         &ldquo;{t.quote}&rdquo;
                       </p>
 
-                      <footer className="mt-5 border-t border-[#1E293B] pt-4">
-                        <div className="text-sm font-bold text-white">{t.customer_name}</div>
+                      <footer className="mt-5 border-t border-[#272B33] pt-4">
+                        <div className="text-sm font-bold text-[#F8FAFC]">{t.customer_name}</div>
                         {(t.vehicle_purchased || t.location) && (
-                          <div className="mt-0.5 text-xs text-slate-400">
+                          <div className="mt-0.5 text-xs text-[#94A3B8]">
                             {[t.vehicle_purchased, t.location].filter(Boolean).join(" • ")}
                           </div>
                         )}
@@ -422,23 +448,23 @@ export function StorefrontClient({
           </section>
         )}
 
-        {/* ABOUT US */}
+        {/* ABOUT CARLOS */}
         <section
           id="about"
-          className="scroll-mt-24 border-t border-[#1E293B] py-14 sm:py-16 lg:py-20"
+          className="scroll-mt-24 border-t border-[#272B33] py-14 sm:py-16 lg:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#10B981]">
-                Why Choose {settings.dealership_name}
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B91C1C]">
+                Heritage &amp; Craftsmanship
               </span>
-              <h2 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
-                AFFORDABLE QUALITY &amp; <span className="text-[#10B981]">HONEST DEALS</span>
+              <h2 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                ABOUT <span className="text-[#B91C1C]">CARLOS</span>
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]/80 sm:text-base">
-                We specialize in reliable, budget-friendly pre-owned sedans and heavy-duty pickup
-                trucks with low down payments and fast, transparent financing so you can drive home
-                today.
+              <p className="mt-3 text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+                {settings.dealership_name} curates golden-era American muscle cars and investment-grade
+                classics from 1955 to 1979 — backed by certified restorations, transparent deals,
+                and insured nationwide enclosed delivery.
               </p>
             </div>
 
@@ -448,13 +474,13 @@ export function StorefrontClient({
                 return (
                   <div
                     key={pillar.title}
-                    className="flex h-full flex-col rounded-2xl border border-[#1E293B] bg-[#121920] p-6 transition-colors hover:border-[#10B981]/45"
+                    className="flex h-full flex-col rounded-2xl border border-[#272B33] bg-[#121418] p-6 transition-colors hover:border-[#94A3B8]/50"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#059669]/20 text-[#10B981]">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#B91C1C]/35 bg-[#B91C1C]/15 text-[#DC2626]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-4 text-base font-extrabold text-white">{pillar.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]/80">
+                    <h3 className="mt-4 text-base font-extrabold text-[#F8FAFC]">{pillar.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
                       {pillar.description}
                     </p>
                   </div>
@@ -464,99 +490,99 @@ export function StorefrontClient({
           </div>
         </section>
 
-        {/* CONTACT US — WhatsApp & Text Us Luxury Cards + TikTok Strip */}
+        {/* CONTACT US — WhatsApp & Email Luxury Cards */}
         <section
           id="contact"
-          className="scroll-mt-24 border-t border-[#1E293B] bg-[#0E151B] py-14 sm:py-16 lg:py-20"
+          className="scroll-mt-24 border-t border-[#272B33] bg-[#0F1115] py-14 sm:py-16 lg:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#10B981]">
-                Direct Dealership Support
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#B91C1C]">
+                Direct Collector Concierge
               </span>
-              <h2 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-white sm:text-3xl lg:text-4xl">
-                CONTACT <span className="text-[#10B981]">US</span>
+              <h2 className="mt-2 text-2xl font-extrabold uppercase tracking-tight text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                CONTACT <span className="text-[#B91C1C]">US</span>
               </h2>
-              <p className="mt-2.5 text-sm text-[#CBD5E1]/80 sm:text-base">
-                Message us directly via WhatsApp or SMS text for instant availability, walkaround
-                videos, and same-day pickup scheduling.
+              <p className="mt-2.5 text-sm text-[#94A3B8] sm:text-base">
+                Send us a WhatsApp message, email, or phone call for undercarriage photos, engine
+                bay videos, and enclosed shipping quotes nationwide.
               </p>
             </div>
 
             <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
               {/* WhatsApp Card */}
-              <div className="flex flex-col rounded-2xl border border-[#10B981]/35 bg-[#121920] p-6 shadow-xl sm:p-7">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#10B981]/15 text-[#10B981]">
+              <div className="flex flex-col rounded-2xl border border-[#272B33] bg-[#121418] p-6 shadow-xl sm:p-7">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#16A34A]/15 text-[#22C55E]">
                   <WhatsAppIcon className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-xl font-extrabold text-white">WhatsApp Direct</h3>
-                <p className="mt-2 text-sm text-[#CBD5E1]/80">
-                  Fastest way to request photos, confirm down payment options, or hold a vehicle
-                  before pickup.
+                <h3 className="mt-4 text-xl font-extrabold text-[#F8FAFC]">WhatsApp Direct</h3>
+                <p className="mt-2 text-sm text-[#94A3B8]">
+                  Message Carlos directly for cold-start clips, restoration records, and instant
+                  availability on any classic in our gallery.
                 </p>
-                <div className="mt-4 text-lg font-extrabold text-white">
+                <div className="mt-4 text-lg font-extrabold text-[#F8FAFC]">
                   {settings.phone_display}
                 </div>
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl border border-[#10B981]/50 bg-[#10B981]/15 px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#10B981]/25"
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#15803D]"
                 >
-                  <WhatsAppIcon className="h-4 w-4 text-[#10B981]" />
-                  <span>Message on WhatsApp</span>
+                  <WhatsAppIcon className="h-4 w-4" />
+                  <span>WhatsApp: {settings.phone_display}</span>
                 </a>
               </div>
 
-              {/* Text Us (SMS) Card */}
-              <div className="flex flex-col rounded-2xl border border-[#059669]/45 bg-[#121920] p-6 shadow-xl sm:p-7">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#059669]/20 text-[#10B981]">
-                  <MessageSquare className="h-6 w-6" />
+              {/* Email Us Card */}
+              <div className="flex flex-col rounded-2xl border border-[#B91C1C]/40 bg-[#121418] p-6 shadow-xl sm:p-7">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#B91C1C]/20 text-[#DC2626]">
+                  <Mail className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-xl font-extrabold text-white">Text Us Today</h3>
-                <p className="mt-2 text-sm text-[#CBD5E1]/80">
-                  Send a quick SMS directly to {settings.dealership_name} for immediate answers on
-                  any car or pickup truck on our lot.
+                <h3 className="mt-4 text-xl font-extrabold text-[#F8FAFC]">Email Our Gallery</h3>
+                <p className="mt-2 text-sm text-[#94A3B8]">
+                  Request full build sheets, collector financing proposals, or nationwide enclosed
+                  carrier quotes directly by email.
                 </p>
-                <div className="mt-4 text-lg font-extrabold text-white">
-                  {settings.phone_display}
+                <div className="mt-4 truncate text-base font-extrabold text-[#F8FAFC] sm:text-lg">
+                  {emailAddress}
                 </div>
                 <a
-                  href={smsHref}
-                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#047857]"
+                  href={emailHref}
+                  className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B91C1C] px-5 py-3.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#991B1B]"
                 >
-                  <MessageSquare className="h-4 w-4" />
-                  <span>Text Us: {settings.phone_display}</span>
+                  <Mail className="h-4 w-4" />
+                  <span>Email Us</span>
                 </a>
               </div>
             </div>
 
-            {/* TikTok Showcase Strip */}
-            <div className="mx-auto mt-6 flex max-w-4xl flex-col items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#121920] px-6 py-4 text-center sm:flex-row sm:text-left">
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-[#F59E0B]">
-                  Follow Fresh Lot Arrivals on TikTok
-                </span>
-                <a
-                  href={tiktokHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-bold text-white transition-colors hover:text-[#10B981]"
-                >
-                  <span>TikTok: {socialHandle}</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-[#10B981]" />
-                </a>
+            {/* Direct Phone & Social Handle Strip */}
+            <div className="mx-auto mt-6 flex max-w-4xl flex-col items-center justify-between gap-3 rounded-xl border border-[#272B33] bg-[#121418] px-6 py-4 text-center sm:flex-row sm:text-left">
+              <div className="flex items-center gap-3">
+                <Phone className="h-5 w-5 shrink-0 text-[#DC2626]" />
+                <div>
+                  <span className="block text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+                    Call or Text Anytime
+                  </span>
+                  <a
+                    href={telHref}
+                    className="text-sm font-bold text-[#F8FAFC] transition-colors hover:text-[#DC2626]"
+                  >
+                    {settings.phone_display}
+                  </a>
+                </div>
               </div>
-              <span className="text-xs font-medium text-slate-400">
-                {settings.tagline}
+              <span className="text-xs font-medium text-[#94A3B8]">
+                {socialHandle} &bull; {settings.tagline}
               </span>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Clean Footer matching Micheal's Auto Sales mockup */}
-      <footer className="border-t border-[#1E293B] bg-[#080C0F] py-10">
+      {/* Clean Heritage Footer matching mockup */}
+      <footer className="border-t border-[#272B33] bg-[#07080A] py-10">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
             <BrandLogo
@@ -565,39 +591,31 @@ export function StorefrontClient({
               size="sm"
             />
             <div className="text-center sm:text-left">
-              <div className="text-sm font-extrabold tracking-wider text-white">
+              <div className="text-sm font-extrabold tracking-wider text-[#F8FAFC]">
                 {settings.dealership_name}
               </div>
-              <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#CBD5E1]/75">
+              <div className="text-[10px] font-medium uppercase tracking-[0.14em] text-[#94A3B8]">
                 {settings.tagline}
               </div>
             </div>
           </div>
 
           <p className="mt-5 text-xs font-medium text-[#CBD5E1] sm:text-sm">
-            &copy; Micheal&apos;s Auto Sales &bull; Affordable Used Cars &bull; WhatsApp / Text:{" "}
-            <a href={smsHref} className="text-white transition-colors hover:text-[#10B981]">
+            &copy; Carlos Classic Motors &bull; Vintage &amp; Muscle Cars &bull; WhatsApp / Call /
+            Text:{" "}
+            <a href={telHref} className="text-[#F8FAFC] transition-colors hover:text-[#DC2626]">
               {settings.phone_display}
             </a>{" "}
-            &bull;{" "}
-            <a
-              href={tiktokHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#10B981] transition-colors hover:text-[#34D399] hover:underline"
-            >
-              {socialHandle}
-            </a>{" "}
-            &bull; Verified Business
+            &bull; {socialHandle} &bull; Verified Classic Dealer
           </p>
 
-          <p className="mx-auto mt-3 max-w-3xl text-[11px] leading-relaxed text-slate-500">
+          <p className="mx-auto mt-3 max-w-3xl text-[11px] leading-relaxed text-[#64748B]">
             {settings.disclaimer_text}
           </p>
         </div>
       </footer>
 
-      {/* Mobile-Friendly Vehicle Detail Modal */}
+      {/* Mobile-Friendly Classic Detail Modal */}
       <VehicleDetailModal
         vehicle={selectedVehicle}
         settings={settings}

@@ -37,16 +37,16 @@ export function AdminLoginForm({
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B1014] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-[#1E293B] bg-[#121920] p-6 shadow-2xl sm:p-8">
+    <div className="flex min-h-screen items-center justify-center bg-[#0A0B0D] px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-[#272B33] bg-[#121418] p-6 shadow-2xl sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D97706]/50 bg-[#059669]/20 text-[#10B981]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#B91C1C]/50 bg-[#2A1215] text-[#DC2626]">
             <Lock className="h-5 w-5" />
           </div>
-          <h1 className="mt-4 text-xl font-extrabold tracking-wide text-white">
-            MICHEAL&apos;S AUTO SALES
+          <h1 className="mt-4 text-xl font-extrabold tracking-wide text-[#F8FAFC]">
+            CARLOS CLASSIC MOTORS
           </h1>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#F59E0B]">
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#94A3B8]">
             Private Owner Console
           </p>
         </div>
@@ -88,7 +88,7 @@ export function AdminLoginForm({
               onChange={(e) => setEmail(e.target.value)}
               disabled={configMissing || ownerIdMissing || isPending}
               placeholder="owner@domain.com"
-              className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-500 focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981] disabled:opacity-50"
+              className="h-11 w-full rounded-lg border border-[#272B33] bg-[#181B20] px-3.5 text-sm text-[#F8FAFC] placeholder-slate-500 focus:border-[#B91C1C] focus:outline-none focus:ring-1 focus:ring-[#B91C1C] disabled:opacity-50"
             />
           </div>
 
@@ -108,7 +108,7 @@ export function AdminLoginForm({
               onChange={(e) => setPassword(e.target.value)}
               disabled={configMissing || ownerIdMissing || isPending}
               placeholder="••••••••••••"
-              className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-500 focus:border-[#10B981] focus:outline-none focus:ring-1 focus:ring-[#10B981] disabled:opacity-50"
+              className="h-11 w-full rounded-lg border border-[#272B33] bg-[#181B20] px-3.5 text-sm text-[#F8FAFC] placeholder-slate-500 focus:border-[#B91C1C] focus:outline-none focus:ring-1 focus:ring-[#B91C1C] disabled:opacity-50"
             />
           </div>
 
@@ -124,7 +124,7 @@ export function AdminLoginForm({
           <button
             type="submit"
             disabled={configMissing || ownerIdMissing || isPending}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#059669] px-5 text-sm font-bold text-white shadow-lg transition hover:bg-[#047857] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#B91C1C] px-5 text-sm font-bold text-white shadow-lg transition hover:bg-[#991B1B] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isPending ? (
               <>

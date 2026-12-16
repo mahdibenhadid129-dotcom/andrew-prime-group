@@ -56,8 +56,17 @@ function safeImagesArray(raw: unknown, fallbackImage?: unknown): string[] {
   return list;
 }
 
-const LEGACY_LOGOS = new Set(["/images/logo.jpg", "/images/andrew-logo.png"]);
-const LEGACY_HEROES = new Set(["/images/hero-showroom.svg", "/images/hero-showroom.jpg"]);
+const LEGACY_BRAND_NAMES = new Set(["ANDREW PRIME GROUP", "MICHEAL'S AUTO SALES"]);
+const LEGACY_LOGOS = new Set([
+  "/images/logo.jpg",
+  "/images/andrew-logo.png",
+  "/images/micheals-logo.svg",
+]);
+const LEGACY_HEROES = new Set([
+  "/images/hero-showroom.svg",
+  "/images/hero-showroom.jpg",
+  "/images/micheals-hero-showroom.jpg",
+]);
 
 /**
  * Guarantees a complete, null-free SiteSettings object even if any column in Supabase is NULL
@@ -66,9 +75,9 @@ const LEGACY_HEROES = new Set(["/images/hero-showroom.svg", "/images/hero-showro
 export function normalizeSiteSettings(raw: Record<string, unknown> | null | undefined): SiteSettings {
   if (!raw || typeof raw !== "object") return { ...DEFAULT_SITE_SETTINGS };
 
-  // If the Supabase row still has the unmigrated previous brand name, serve the new Micheal's Auto Sales defaults
+  // If the Supabase row still has an unmigrated previous brand name, serve Carlos Classic Motors defaults
   const rawName = typeof raw.dealership_name === "string" ? raw.dealership_name.trim().toUpperCase() : "";
-  if (rawName === "ANDREW PRIME GROUP") {
+  if (LEGACY_BRAND_NAMES.has(rawName)) {
     return { ...DEFAULT_SITE_SETTINGS };
   }
 
@@ -293,11 +302,15 @@ export async function getPublicStorefrontData(): Promise<StorefrontData> {
       );
       const realVehicles = dbVehicles.filter((v) => !v.is_sample);
 
-      // If only legacy sample cars (e.g. Kia K5) exist in DB before rebrand migration, serve the new Micheal's showcase cars
+      // If only legacy sample cars from earlier brands exist in DB before rebrand migration, serve the 4 Carlos Classic Motors legends
       const hasLegacySamplesOnly =
         realVehicles.length === 0 &&
         dbVehicles.length > 0 &&
-        dbVehicles.some((v) => v.name === "Kia K5 Sport Sedan" && v.is_sample);
+        dbVehicles.some(
+          (v) =>
+            v.is_sample &&
+            (v.name === "Kia K5 Sport Sedan" || v.name === "2016 Honda Accord Sport")
+        );
 
       // Automatic rule: as soon as any real vehicle (is_sample = false) exists,
       // show ONLY real vehicles. Otherwise show sample showcase vehicles.

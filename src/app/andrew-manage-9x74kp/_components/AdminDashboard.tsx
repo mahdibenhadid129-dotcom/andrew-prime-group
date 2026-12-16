@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { buildSmsHref, buildWhatsAppUrl, formatCurrency } from "@/lib/sanitize";
+import { buildTelHref, buildWhatsAppUrl, formatCurrency } from "@/lib/sanitize";
 import type {
   Lead,
   LeadStatus,
@@ -228,9 +228,9 @@ export function AdminDashboard({
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1014] text-[#CBD5E1]">
+    <div className="min-h-screen bg-[#0A0B0D] text-[#CBD5E1]">
       {/* Top Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-[#1E293B] bg-[#0B1014]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#272B33] bg-[#0A0B0D]/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandLogo
@@ -310,7 +310,7 @@ export function AdminDashboard({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Featured
             </span>
-            <div className="mt-1 text-2xl font-extrabold text-[#10B981]">
+            <div className="mt-1 text-2xl font-extrabold text-[#DC2626]">
               {vehicles.filter((v) => v.is_featured).length}
             </div>
           </div>
@@ -335,8 +335,8 @@ export function AdminDashboard({
             onClick={() => setActiveTab("inventory")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "inventory"
-                ? "bg-[#059669] text-white"
-                : "bg-[#121920] text-[#CBD5E1] hover:bg-[#18222C] hover:text-white"
+                ? "bg-[#B91C1C] text-white"
+                : "bg-[#121418] text-[#CBD5E1] hover:bg-[#181B20] hover:text-white"
             }`}
           >
             <Car className="h-4 w-4" />
@@ -348,8 +348,8 @@ export function AdminDashboard({
             onClick={() => setActiveTab("leads")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "leads"
-                ? "bg-[#059669] text-white"
-                : "bg-[#121920] text-[#CBD5E1] hover:bg-[#18222C] hover:text-white"
+                ? "bg-[#B91C1C] text-white"
+                : "bg-[#121418] text-[#CBD5E1] hover:bg-[#181B20] hover:text-white"
             }`}
           >
             <Inbox className="h-4 w-4" />
@@ -366,8 +366,8 @@ export function AdminDashboard({
             onClick={() => setActiveTab("settings")}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition ${
               activeTab === "settings"
-                ? "bg-[#059669] text-white"
-                : "bg-[#121920] text-[#CBD5E1] hover:bg-[#18222C] hover:text-white"
+                ? "bg-[#B91C1C] text-white"
+                : "bg-[#121418] text-[#CBD5E1] hover:bg-[#181B20] hover:text-white"
             }`}
           >
             <Settings className="h-4 w-4" />
@@ -399,7 +399,7 @@ export function AdminDashboard({
                   setEditingVehicle(null);
                   setEditorOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#047857]"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#B91C1C] px-4 py-2.5 text-sm font-bold text-white shadow-lg transition hover:bg-[#991B1B]"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Vehicle</span>
@@ -418,19 +418,19 @@ export function AdminDashboard({
                       setEditingVehicle(null);
                       setEditorOpen(true);
                     }}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#047857]"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#991B1B]"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Add Your First Vehicle</span>
+                    <span>Add Your First Classic</span>
                   </button>
                   <button
                     type="button"
                     disabled={isPending}
                     onClick={handleRestoreSamples}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#1E293B] bg-[#0B1014] px-5 py-2.5 text-sm font-bold text-slate-200 hover:border-[#10B981]/50 hover:text-white disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#272B33] bg-[#0A0B0D] px-5 py-2.5 text-sm font-bold text-slate-200 hover:border-[#94A3B8] hover:text-white disabled:opacity-50"
                   >
                     <Car className="h-4 w-4" />
-                    <span>Restore Showcase Vehicles</span>
+                    <span>Restore Showcase Classics</span>
                   </button>
                 </div>
               </div>
@@ -471,7 +471,7 @@ export function AdminDashboard({
                             </span>
                           )}
                           {v.is_featured && (
-                            <span className="rounded bg-[#059669]/25 px-2 py-0.5 text-[10px] font-bold uppercase text-[#10B981]">
+                            <span className="rounded bg-[#B91C1C]/25 px-2 py-0.5 text-[10px] font-bold uppercase text-[#E05252]">
                               Featured
                             </span>
                           )}
@@ -481,7 +481,7 @@ export function AdminDashboard({
                         </p>
                         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-slate-200">
                           <span>Full: {formatCurrency(v.full_price)}</span>
-                          <span className="text-[#10B981]">
+                          <span className="text-[#E05252]">
                             Down: {formatCurrency(v.down_payment)}
                           </span>
                           {v.monthly_payment ? (
@@ -615,7 +615,7 @@ export function AdminDashboard({
                     lead.phone,
                     `Hello ${displayName}, this is ${settings.dealership_name} following up on your ${displayVehicle ? `inquiry for the ${displayVehicle}` : "pre-approval request"}.`
                   );
-                  const smsHref = buildSmsHref(lead.phone);
+                  const telHref = buildTelHref(lead.phone);
 
                   return (
                     <div
@@ -694,11 +694,11 @@ export function AdminDashboard({
                           </a>
 
                           <a
-                            href={smsHref}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#059669] px-3 text-xs font-bold text-white hover:bg-[#047857]"
+                            href={telHref}
+                            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#B91C1C] px-3 text-xs font-bold text-white hover:bg-[#991B1B]"
                           >
                             <Phone className="h-3.5 w-3.5" />
-                            <span>Text Us</span>
+                            <span>Call</span>
                           </a>
 
                           <button

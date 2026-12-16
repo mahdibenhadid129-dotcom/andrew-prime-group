@@ -1,27 +1,31 @@
-# MICHEAL'S AUTO SALES — Affordable Used Cars & Easy Financing
+# CARLOS CLASSIC MOTORS — Vintage & American Muscle Cars
 
-Production-ready dark-luxury charcoal, emerald forest-green, and metallic gold dealership web application built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Lucide Icons**, and **Supabase**.
+Production-ready dark obsidian, brushed chrome-silver, and vintage crimson dealership web application for **CARLOS CLASSIC MOTORS** (`VINTAGE & MUSCLE CARS • NATIONWIDE`), built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Lucide Icons**, and **Supabase**.
 
 ---
 
 ## Brand & Contact Configuration
-- **Dealership**: MICHEAL'S AUTO SALES (`AFFORDABLE USED CARS • EASY FINANCING`)
-- **Phone / WhatsApp / SMS**: `+1 (332) 270-7352` (`https://wa.me/13322707352`, `sms:+13322707352`)
-- **TikTok**: `@micheals.auto.sal4` (`https://www.tiktok.com/@micheals.auto.sal4`)
-- **Custom Vector Logo**: `public/images/micheals-logo.svg`
-- **Hero Showroom Cover**: `public/images/micheals-hero-showroom.jpg`
+- **Dealership**: CARLOS CLASSIC MOTORS (`VINTAGE & MUSCLE CARS • NATIONWIDE`)
+- **Phone / WhatsApp**: `+1 (227) 209-2682` (`https://wa.me/12272092682`, `tel:+12272092682`)
+- **Email**: `carlosclassicmotors@gmail.com` (`mailto:carlosclassicmotors@gmail.com`)
+- **Social Handle**: `@carlosclassicmotors`
+- **Custom Heritage Vector Logo**: `public/images/carlos-logo.svg`
+- **Hero Gallery Showroom Cover**: `public/images/carlos-hero-showroom.jpg`
 
 ---
 
-## Supabase Setup & Rebrand Migration
+## Supabase Setup & Migration
 
 ### Fresh Supabase Project
 1. Create your single owner account in **Supabase Dashboard -> Authentication -> Users -> Add user**, and disable public sign-ups in **Authentication -> Providers -> Email**.
-2. Paste the Owner User UID into `supabase-schema.sql` (replacing `PASTE_OWNER_USER_ID_HERE`) and run it in **SQL Editor**.
+2. Paste your Owner User UID into `supabase-schema.sql` (replacing `PASTE_OWNER_USER_ID_HERE`) and run it in **SQL Editor**.
 3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `OWNER_USER_ID`, and `NEXT_PUBLIC_SITE_URL`.
 
 ### Upgrading an Existing Supabase Project
-- Run `supabase-micheals-rebrand.sql` in **Supabase Dashboard -> SQL Editor** to update `site_settings` (`id = 1`) and refresh the 4 featured Micheal's Auto Sales showcase vehicles (`is_sample = true`) while preserving any real client vehicles (`is_sample = false`), leads, and owner authentication.
+- Run `supabase-carlos-rebrand.sql` in **Supabase Dashboard -> SQL Editor** to:
+  - Relax `vehicles_year_check` to `1920..2035` so classic model years (1955–1979) save cleanly.
+  - Update `site_settings` (`id = 1`) to **CARLOS CLASSIC MOTORS**.
+  - Seed the 4 collector classic legends (`is_sample = true`) if no real client classics (`is_sample = false`) exist yet, while keeping all real vehicles, leads, and owner authentication intact.
 
 ### Running Locally
 ```bash

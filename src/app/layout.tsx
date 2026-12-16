@@ -18,7 +18,7 @@ const siteUrlObj = getSafeSiteUrl();
 const siteUrl = siteUrlObj.toString().replace(/\/$/, "");
 
 export const viewport: Viewport = {
-  themeColor: "#0B1014",
+  themeColor: "#0A0B0D",
   width: "device-width",
   initialScale: 1,
 };
@@ -26,42 +26,42 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: siteUrlObj,
   title: {
-    default: "MICHEAL'S AUTO SALES | Affordable Used Cars • Easy Financing",
-    template: "%s | MICHEAL'S AUTO SALES",
+    default: "CARLOS CLASSIC MOTORS | Vintage & American Muscle Cars • Nationwide",
+    template: "%s | CARLOS CLASSIC MOTORS",
   },
   description:
-    "Quality pre-owned vehicles for a limited budget with low down payments starting at $300, fast & transparent deals, and ready for immediate pickup.",
+    "Handpicked restored classics and legendary American muscle cars with financing available, certified restorations, and nationwide enclosed delivery.",
   keywords: [
-    "Micheal's Auto Sales",
-    "affordable used cars",
-    "low down payment cars",
-    "easy auto financing",
-    "quality pre-owned pickup trucks and sedans",
-    "verified auto dealership",
+    "Carlos Classic Motors",
+    "classic American muscle cars",
+    "collector classic cars for sale",
+    "1969 Dodge Charger R/T",
+    "1967 Shelby GT500",
+    "nationwide enclosed classic car delivery",
   ],
   openGraph: {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "MICHEAL'S AUTO SALES",
-    title: "MICHEAL'S AUTO SALES | Affordable Cars. Drive Today.",
+    siteName: "CARLOS CLASSIC MOTORS",
+    title: "CARLOS CLASSIC MOTORS | Legendary American Muscle. Drive History.",
     description:
-      "Handpicked quality pre-owned vehicles with low down payments from $300 and easy approval.",
+      "Handpicked, certified restored classics & American muscle cars ready for nationwide enclosed delivery.",
     images: [
       {
-        url: "/images/micheals-hero-showroom.jpg",
+        url: "/images/carlos-hero-showroom.jpg",
         width: 1600,
         height: 760,
-        alt: "Micheal's Auto Sales Dealership Showroom",
+        alt: "Carlos Classic Motors Vintage & Muscle Car Gallery",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "MICHEAL'S AUTO SALES | Affordable Cars. Drive Today.",
+    title: "CARLOS CLASSIC MOTORS | Legendary American Muscle. Drive History.",
     description:
-      "Quality pre-owned vehicles available for immediate pickup with low down payments from $300.",
-    images: ["/images/micheals-hero-showroom.jpg"],
+      "Restored classics and collector American muscle cars with financing and nationwide enclosed delivery.",
+    images: ["/images/carlos-hero-showroom.jpg"],
   },
   robots: {
     index: true,
@@ -84,7 +84,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-sans bg-[#0B1014] text-[#CBD5E1] antialiased selection:bg-[#059669] selection:text-white">
+      <body className="font-sans bg-[#0A0B0D] text-[#CBD5E1] antialiased selection:bg-[#B91C1C] selection:text-white">
         {children}
       </body>
     </html>

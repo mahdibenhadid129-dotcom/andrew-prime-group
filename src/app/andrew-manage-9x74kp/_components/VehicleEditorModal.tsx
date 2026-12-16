@@ -227,8 +227,8 @@ export function VehicleEditorModal({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., 2016 Honda Accord Sport"
-                    className="h-11 w-full rounded-lg border border-[#1E293B] bg-[#18222C] px-3.5 text-sm text-white placeholder-slate-500 focus:border-[#10B981] focus:outline-none"
+                    placeholder="e.g., 1969 Dodge Charger R/T"
+                    className="h-11 w-full rounded-lg border border-[#272B33] bg-[#181B20] px-3.5 text-sm text-[#F8FAFC] placeholder-slate-500 focus:border-[#B91C1C] focus:outline-none"
                   />
                 </div>
 
@@ -239,11 +239,11 @@ export function VehicleEditorModal({
                   <input
                     type="number"
                     required
-                    min={1980}
+                    min={1920}
                     max={2035}
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    className="h-11 w-full rounded-lg border border-white/15 bg-[#1B2434] px-3.5 text-sm text-white focus:border-[#EF4444] focus:outline-none"
+                    className="h-11 w-full rounded-lg border border-[#272B33] bg-[#181B20] px-3.5 text-sm text-[#F8FAFC] focus:border-[#B91C1C] focus:outline-none"
                   />
                 </div>
 
@@ -486,7 +486,7 @@ export function VehicleEditorModal({
                       JPG, PNG, or WebP only (max 5 MB each). First photo is the card cover.
                     </p>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#047857]">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#B91C1C] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#991B1B]">
                     {uploading ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -590,7 +590,7 @@ export function VehicleEditorModal({
                 <button
                   type="submit"
                   disabled={isPending || uploading}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#059669] px-6 text-sm font-bold text-white shadow-lg hover:bg-[#047857] disabled:opacity-50"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#B91C1C] px-6 text-sm font-bold text-white shadow-lg hover:bg-[#991B1B] disabled:opacity-50"
                 >
                   {isPending ? (
                     <>
@@ -611,7 +611,7 @@ export function VehicleEditorModal({
             <div className="lg:col-span-4">
               <div className="sticky top-0 rounded-2xl border border-white/10 bg-[#090D16] p-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#10B981]">
+                  <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#DC2626]">
                     Live Card Preview
                   </span>
                   <span className="text-[11px] text-slate-400">Public View</span>

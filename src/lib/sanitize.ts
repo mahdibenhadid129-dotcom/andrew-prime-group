@@ -79,7 +79,7 @@ export function formatCurrency(amount: number | null | undefined): string {
 }
 
 export function buildWhatsAppUrl(whatsappNumber: string | null | undefined, message?: string): string {
-  const digits = extractDigits(whatsappNumber) || "13322707352";
+  const digits = extractDigits(whatsappNumber) || "12272092682";
   if (!message) {
     return `https://wa.me/${digits}`;
   }
@@ -88,20 +88,12 @@ export function buildWhatsAppUrl(whatsappNumber: string | null | undefined, mess
 
 export function buildTelHref(phoneTel: string | null | undefined): string {
   const cleaned = typeof phoneTel === "string" ? phoneTel.replace(/[^0-9+]/g, "") : "";
-  return `tel:${cleaned || "+13322707352"}`;
+  return `tel:${cleaned || "+12272092682"}`;
 }
 
 export function buildSmsHref(phoneTel: string | null | undefined): string {
   const cleaned = typeof phoneTel === "string" ? phoneTel.replace(/[^0-9+]/g, "") : "";
-  return `sms:${cleaned || "+13322707352"}`;
-}
-
-export function buildTikTokUrl(socialHandle: string | null | undefined): string {
-  const cleaned =
-    typeof socialHandle === "string"
-      ? socialHandle.trim().replace(/^@+/, "")
-      : "";
-  return `https://www.tiktok.com/@${cleaned || "micheals.auto.sal4"}`;
+  return `sms:${cleaned || "+12272092682"}`;
 }
 
 export function buildVehicleWhatsAppMessage(vehicle: Vehicle, settings: SiteSettings): string {
@@ -109,11 +101,21 @@ export function buildVehicleWhatsAppMessage(vehicle: Vehicle, settings: SiteSett
     typeof vehicle.monthly_payment === "number" && vehicle.monthly_payment > 0
       ? ` (${formatCurrency(vehicle.monthly_payment)}/mo)`
       : "";
-  const dealerName = settings?.dealership_name || "MICHEAL'S AUTO SALES";
-  const carName = vehicle?.name || "vehicle";
+  const dealerName = settings?.dealership_name || "CARLOS CLASSIC MOTORS";
+  const carName = vehicle?.name || "classic vehicle";
   const hasYearInName = vehicle?.year && carName.includes(String(vehicle.year));
   const carTitle = hasYearInName || !vehicle?.year ? carName : `${vehicle.year} ${carName}`;
-  return `Hello ${dealerName}, I'm interested in the ${carTitle} listed at ${formatCurrency(vehicle?.full_price)} with ${formatCurrency(vehicle?.down_payment)} down${monthlyPart}. Is it available for pickup?`;
+  return `Hello ${dealerName}, I'm interested in the ${carTitle} listed at ${formatCurrency(vehicle?.full_price)} with ${formatCurrency(vehicle?.down_payment)} down${monthlyPart}. Could you share restoration details and nationwide enclosed delivery options?`;
+}
+
+export function buildVehicleEmailHref(vehicle: Vehicle, settings: SiteSettings): string {
+  const email = settings?.email?.trim() || "carlosclassicmotors@gmail.com";
+  const carName = vehicle?.name || "Classic Vehicle";
+  const hasYearInName = vehicle?.year && carName.includes(String(vehicle.year));
+  const carTitle = hasYearInName || !vehicle?.year ? carName : `${vehicle.year} ${carName}`;
+  const subject = `Inquiry: ${carTitle} — ${settings?.dealership_name || "Carlos Classic Motors"}`;
+  const body = `Hello Carlos Classic Motors,\n\nI'm interested in the ${carTitle} (${formatCurrency(vehicle?.full_price)} / ${formatCurrency(vehicle?.down_payment)} down). Please send me full restoration documentation, financing terms, and nationwide enclosed delivery details.\n\nThank you!`;
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 // =============================================================================
@@ -160,7 +162,7 @@ export const vehicleInputSchema = z.object({
   year: z.coerce
     .number()
     .int()
-    .min(1980, "Year must be 1980 or later.")
+    .min(1920, "Year must be 1920 or later.")
     .max(2035, "Year must be 2035 or earlier."),
   make: z
     .string()
@@ -244,9 +246,9 @@ export const siteSettingsInputSchema = z.object({
   phone_display: z.string().transform((v) => sanitizePhone(v, 40)),
   phone_tel: z.string().transform((v) => {
     const cleaned = v.replace(/[^0-9+]/g, "").slice(0, 25);
-    return cleaned || "+13322707352";
+    return cleaned || "+12272092682";
   }),
-  whatsapp_number: z.string().transform((v) => extractDigits(v).slice(0, 20) || "13322707352"),
+  whatsapp_number: z.string().transform((v) => extractDigits(v).slice(0, 20) || "12272092682"),
   email: z
     .string()
     .transform((v) => sanitizeText(v, 160).toLowerCase())
@@ -254,10 +256,10 @@ export const siteSettingsInputSchema = z.object({
   social_handle: z.string().transform((v) => sanitizeText(v, 80)),
   logo_url: z
     .string()
-    .transform((v) => sanitizeImageUrl(v) || "/images/micheals-logo.svg"),
+    .transform((v) => sanitizeImageUrl(v) || "/images/carlos-logo.svg"),
   hero_bg_url: z
     .string()
-    .transform((v) => sanitizeImageUrl(v) || "/images/micheals-hero-showroom.jpg"),
+    .transform((v) => sanitizeImageUrl(v) || "/images/carlos-hero-showroom.jpg"),
 
   hero_headline_line1: z.string().transform((v) => sanitizeText(v, 80)),
   hero_headline_line2: z.string().transform((v) => sanitizeText(v, 80)),

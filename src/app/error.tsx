@@ -14,24 +14,24 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B1014] px-4 text-center text-[#CBD5E1]">
-      <div className="max-w-md rounded-2xl border border-[#1E293B] bg-[#121920] p-8 shadow-2xl">
-        <h1 className="text-xl font-extrabold uppercase tracking-wide text-white">
-          MICHEAL&apos;S AUTO SALES
+    <div className="flex min-h-screen items-center justify-center bg-[#0A0B0D] px-4 text-center text-[#CBD5E1]">
+      <div className="max-w-md rounded-2xl border border-[#272B33] bg-[#121418] p-8 shadow-2xl">
+        <h1 className="text-xl font-extrabold uppercase tracking-wide text-[#F8FAFC]">
+          CARLOS CLASSIC MOTORS
         </h1>
         <p className="mt-3 text-sm text-[#CBD5E1]">
-          Something interrupted the page load. Please retry or text/WhatsApp us directly at{" "}
-          <a href="sms:+13322707352" className="font-bold text-[#10B981] hover:underline">
-            +1 (332) 270-7352
+          Something interrupted the gallery load. Please retry or contact us directly at{" "}
+          <a href="tel:+12272092682" className="font-bold text-[#DC2626] hover:underline">
+            +1 (227) 209-2682
           </a>
           .
         </p>
         <button
           type="button"
           onClick={reset}
-          className="mt-6 rounded-lg bg-[#059669] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#047857]"
+          className="mt-6 rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#991B1B]"
         >
-          Reload Inventory
+          Reload Gallery
         </button>
       </div>
     </div>

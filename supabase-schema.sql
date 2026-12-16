@@ -54,44 +54,44 @@ GRANT EXECUTE ON FUNCTION public.set_updated_at() TO authenticated;
 -- 2A. SITE SETTINGS (singleton row id = 1)
 CREATE TABLE IF NOT EXISTS public.site_settings (
   id integer PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  dealership_name text NOT NULL DEFAULT 'MICHEAL''S AUTO SALES',
-  tagline text NOT NULL DEFAULT 'AFFORDABLE USED CARS • EASY FINANCING',
-  phone_display text NOT NULL DEFAULT '+1 (332) 270-7352',
-  phone_tel text NOT NULL DEFAULT '+13322707352',
-  whatsapp_number text NOT NULL DEFAULT '13322707352',
-  email text NOT NULL DEFAULT 'michealsautosales@gmail.com',
-  social_handle text NOT NULL DEFAULT '@micheals.auto.sal4',
-  logo_url text NOT NULL DEFAULT '/images/micheals-logo.svg',
-  hero_bg_url text NOT NULL DEFAULT '/images/micheals-hero-showroom.jpg',
+  dealership_name text NOT NULL DEFAULT 'CARLOS CLASSIC MOTORS',
+  tagline text NOT NULL DEFAULT 'VINTAGE & MUSCLE CARS • NATIONWIDE',
+  phone_display text NOT NULL DEFAULT '+1 (227) 209-2682',
+  phone_tel text NOT NULL DEFAULT '+12272092682',
+  whatsapp_number text NOT NULL DEFAULT '12272092682',
+  email text NOT NULL DEFAULT 'carlosclassicmotors@gmail.com',
+  social_handle text NOT NULL DEFAULT '@carlosclassicmotors',
+  logo_url text NOT NULL DEFAULT '/images/carlos-logo.svg',
+  hero_bg_url text NOT NULL DEFAULT '/images/carlos-hero-showroom.jpg',
 
   -- Editable hero copy
-  hero_headline_line1 text NOT NULL DEFAULT 'AFFORDABLE',
-  hero_headline_line2 text NOT NULL DEFAULT 'CARS.',
-  hero_headline_line3_prefix text NOT NULL DEFAULT 'DRIVE',
-  hero_headline_accent text NOT NULL DEFAULT 'TODAY.',
-  hero_subtitle text NOT NULL DEFAULT 'QUALITY PRE-OWNED VEHICLES • LOW DOWN PAYMENTS FROM $300',
-  hero_tagline_line text NOT NULL DEFAULT 'WhatsApp / Text: +1 (332) 270-7352',
+  hero_headline_line1 text NOT NULL DEFAULT 'LEGENDARY AMERICAN',
+  hero_headline_line2 text NOT NULL DEFAULT 'MUSCLE.',
+  hero_headline_line3_prefix text NOT NULL DEFAULT '',
+  hero_headline_accent text NOT NULL DEFAULT 'DRIVE HISTORY.',
+  hero_subtitle text NOT NULL DEFAULT 'HANDPICKED RESTORED CLASSICS & AMERICAN MUSCLE CARS • NATIONWIDE ENCLOSED DELIVERY',
+  hero_tagline_line text NOT NULL DEFAULT 'WhatsApp: +1 (227) 209-2682 • Send Us a DM for Details',
 
   -- Individually editable and hideable hero & trust claims
-  claim_verified_business_text text NOT NULL DEFAULT 'LIMITED BUDGET FRIENDLY',
+  claim_verified_business_text text NOT NULL DEFAULT 'AMERICAN MUSCLE & COLLECTOR CLASSICS',
   claim_verified_business_visible boolean NOT NULL DEFAULT true,
 
-  claim_down_payments_text text NOT NULL DEFAULT 'Down Payments Starting at $300',
+  claim_down_payments_text text NOT NULL DEFAULT 'Down Payments from $1,500',
   claim_down_payments_visible boolean NOT NULL DEFAULT true,
 
-  claim_fast_deals_text text NOT NULL DEFAULT 'Fast & Transparent Deals',
+  claim_fast_deals_text text NOT NULL DEFAULT 'Certified Restorations',
   claim_fast_deals_visible boolean NOT NULL DEFAULT true,
 
-  claim_immediate_pickup_text text NOT NULL DEFAULT 'Ready for Immediate Pickup',
+  claim_immediate_pickup_text text NOT NULL DEFAULT 'Direct WhatsApp Support',
   claim_immediate_pickup_visible boolean NOT NULL DEFAULT true,
 
-  claim_easy_approval_text text NOT NULL DEFAULT 'Easy Approval',
+  claim_easy_approval_text text NOT NULL DEFAULT 'Nationwide Enclosed Delivery',
   claim_easy_approval_visible boolean NOT NULL DEFAULT true,
 
-  claim_excellence_guaranteed_text text NOT NULL DEFAULT 'Easy Financing',
+  claim_excellence_guaranteed_text text NOT NULL DEFAULT 'FINANCING AVAILABLE',
   claim_excellence_guaranteed_visible boolean NOT NULL DEFAULT true,
 
-  claim_warranty_text text NOT NULL DEFAULT 'Clean Title • Ready to Drive',
+  claim_warranty_text text NOT NULL DEFAULT 'Certified Classic Restoration',
   claim_warranty_visible boolean NOT NULL DEFAULT true,
 
   disclaimer_text text NOT NULL DEFAULT 'Estimated monthly payments are for illustrative purposes only and do not constitute an official financing offer; final terms depend on down payment and verification.',
@@ -108,7 +108,7 @@ CREATE TRIGGER trg_site_settings_updated_at
 CREATE TABLE IF NOT EXISTS public.vehicles (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name text NOT NULL,
-  year integer NOT NULL CHECK (year >= 1980 AND year <= 2035),
+  year integer NOT NULL CHECK (year >= 1920 AND year <= 2035),
   make text NOT NULL,
   model text NOT NULL,
   full_price integer NOT NULL CHECK (full_price >= 0),
@@ -396,28 +396,28 @@ BEGIN
       vin, images, is_featured, status, is_sample, sort_order
     ) VALUES
     (
-      '2016 Honda Accord Sport', 2016, 'Honda', 'Accord Sport', 3500, 300, 160, '24 Months',
-      'Sport Trim • Low Mileage', '68,400 mi', 'CVT Automatic w/ Paddle Shifters', '2.4L i-VTEC 4-Cyl', 'FWD',
-      'San Marino Red', 'Black Sport Cloth / Leatherette', '1HGCR2F54GA148290',
-      ARRAY['/images/honda-accord-2016.jpg'], true, 'available', true, 1
+      '1969 Dodge Charger R/T', 1969, 'Dodge', 'Charger R/T', 56000, 5500, 870, '60 Months',
+      '440 Magnum V8 • Hidden Headlights • Showroom Restored', '41,280 mi (TMU)', '727 TorqueFlite Automatic', '440 cu in Magnum V8', 'RWD',
+      'R4 Charger Red', 'Black Vinyl Bucket Seats', 'XS29L9B284190',
+      ARRAY['/images/charger-1969.jpg'], true, 'available', true, 1
     ),
     (
-      'GMC Sierra 2500 HD', 2018, 'GMC', 'Sierra 2500 HD', 10000, 500, 380, '36 Months',
-      'Crew Cab • Heavy Duty V8', '84,200 mi', '6-Speed Heavy-Duty Automatic', '6.0L Vortec V8', '4WD',
-      'Summit White', 'Jet Black Cloth', '1GT12REG8JF219405',
-      ARRAY['/images/gmc-sierra-2500hd.jpg'], true, 'available', true, 2
+      '1967 Shelby GT500', 1967, 'Shelby', 'GT500', 68000, 6500, 1050, '60 Months',
+      '428 Police Interceptor V8 • Concours Spec', '29,650 mi (TMU)', '4-Speed Toploader Manual', '428 cu in Police Interceptor V8', 'RWD',
+      'Brittany Silver / Le Mans Stripes', 'Black Deluxe Leather', '67402F2A01948',
+      ARRAY['/images/shelby-1967.jpg'], true, 'available', true, 2
     ),
     (
-      'Toyota Tundra CrewMax', 2017, 'Toyota', 'Tundra CrewMax', 5000, 500, 210, '24 Months',
-      'V8 Performance • Reliable Pickup', '91,650 mi', '6-Speed Automatic', '5.7L i-FORCE V8', '4WD',
-      'Silver Sky Metallic', 'Graphite Fabric', '5TFDY5F16HX603812',
-      ARRAY['/images/toyota-tundra-crewmax.jpg'], true, 'available', true, 3
+      '1970 Plymouth Barracuda', 1970, 'Plymouth', 'Barracuda', 51000, 5000, 790, '60 Months',
+      '383 Super Commando V8 • Resto-Mod Spec', '36,910 mi (TMU)', 'A-833 4-Speed Pistol-Grip Manual', '383 cu in Super Commando V8', 'RWD',
+      'In-Violet Metallic Plum', 'Black High-Back Buckets', 'BS23N0B194022',
+      ARRAY['/images/barracuda-1970.jpg'], true, 'available', true, 3
     ),
     (
-      '2015 Dodge Charger', 2015, 'Dodge', 'Charger', 3000, 800, 140, '24 Months',
-      'Sport Sedan • Clean & Ready', '79,300 mi', '8-Speed Automatic', '3.6L Pentastar V6', 'RWD',
-      'Granite Crystal Metallic', 'Black Sport Cloth', '2C3CDXBG7FH742198',
-      ARRAY['/images/dodge-charger-2015.jpg'], true, 'available', true, 4
+      '1968 Chevrolet Impala SS', 1968, 'Chevrolet', 'Impala SS', 39000, 3500, 610, '60 Months',
+      '327 V8 • Fastback Styling • Super Sport', '52,400 mi (TMU)', 'TH350 3-Speed Automatic', '327 cu in Turbo-Fire V8', 'RWD',
+      'Tuxedo Black', 'Black Strato-Bucket Vinyl', '168878T142908',
+      ARRAY['/images/impala-1968.jpg'], true, 'available', true, 4
     );
   END IF;
 END $$;

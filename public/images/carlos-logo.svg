@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="chromeOuter" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="30%" stop-color="#94A3B8"/>
+      <stop offset="55%" stop-color="#E2E8F0"/>
+      <stop offset="80%" stop-color="#64748B"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="obsidianCore" x1="20" y1="16" x2="100" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2128"/>
+      <stop offset="55%" stop-color="#111317"/>
+      <stop offset="100%" stop-color="#0A0B0D"/>
+    </linearGradient>
+    <linearGradient id="crimsonBand" x1="18" y1="20" x2="102" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="50%" stop-color="#B91C1C"/>
+      <stop offset="100%" stop-color="#7F1D1D"/>
+    </linearGradient>
+    <linearGradient id="muscleBody" x1="22" y1="45" x2="98" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="45%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Brushed Chrome Ring -->
+  <circle cx="60" cy="60" r="56" fill="url(#obsidianCore)" stroke="url(#chromeOuter)" stroke-width="3.5"/>
+  <!-- Vintage Crimson Inner Accent Ring -->
+  <circle cx="60" cy="60" r="50" fill="none" stroke="url(#crimsonBand)" stroke-width="2.2"/>
+  <!-- Fine Chrome Pinstripe -->
+  <circle cx="60" cy="60" r="45.5" fill="none" stroke="#94A3B8" stroke-opacity="0.45" stroke-width="1"/>
+
+  <!-- Top Heritage Typography -->
+  <text
+    x="60"
+    y="31"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif"
+    font-size="9"
+    font-weight="800"
+    letter-spacing="2.2"
+  >CARLOS</text>
+
+  <!-- Crimson Wing Divider -->
+  <path d="M30 37 H90" stroke="#B91C1C" stroke-width="1.4" stroke-linecap="round"/>
+
+  <!-- Classic American Muscle Fastback Coupe Silhouette -->
+  <path
+    d="M19 63 L21 55 C23 53 31 52 40 51.5 L51 44 C56 42 68 42 76 45 L89 52 C95 53 100 55 101 59 L100 64.5 H19 Z"
+    fill="url(#muscleBody)"
+  />
+  <!-- Fastback Side Glass -->
+  <path
+    d="M44 51.5 L53 45.5 C58 44 67 44 73 46.5 L81 51.5 Z"
+    fill="#0A0B0D"
+  />
+  <!-- Crimson Racing Stripe & Grille -->
+  <path d="M22 57.5 H96" stroke="#B91C1C" stroke-width="1.8"/>
+  <rect x="20.5" y="55.5" width="7" height="3.2" rx="1" fill="#F8FAFC"/>
+  <rect x="93" y="56" width="6.5" height="2.8" rx="1" fill="#DC2626"/>
+  <!-- Chrome Rally Wheels -->
+  <circle cx="36" cy="64.5" r="7" fill="#0A0B0D" stroke="#E2E8F0" stroke-width="2.2"/>
+  <circle cx="36" cy="64.5" r="2.6" fill="#B91C1C"/>
+  <circle cx="84" cy="64.5" r="7" fill="#0A0B0D" stroke="#E2E8F0" stroke-width="2.2"/>
+  <circle cx="84" cy="64.5" r="2.6" fill="#B91C1C"/>
+
+  <!-- Chrome Horizon Line -->
+  <path d="M24 74 H96" stroke="#94A3B8" stroke-opacity="0.55" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Bottom Heritage Typography -->
+  <text
+    x="60"
+    y="86"
+    text-anchor="middle"
+    fill="#E2E8F0"
+    font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif"
+    font-size="7.2"
+    font-weight="800"
+    letter-spacing="1.6"
+  >CLASSIC MOTORS</text>
+  <text
+    x="60"
+    y="96"
+    text-anchor="middle"
+    fill="#DC2626"
+    font-family="Plus Jakarta Sans, system-ui, -apple-system, sans-serif"
+    font-size="5.8"
+    font-weight="700"
+    letter-spacing="1.5"
+  >AMERICAN MUSCLE</text>
+</svg>
